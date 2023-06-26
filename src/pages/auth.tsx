@@ -14,19 +14,25 @@ const Auth = () => {
     if (!access_token) {
       router.push('/login');
     } else {
+      //* setting access token
       spotify.setAccessToken(access_token);
 
+      //* get loged user data
       spotify.getMe().then((user: SpotifyApi.CurrentUsersProfileResponse) => {
-        if (user) {
+        dispatch({
+          type: ActionType.SET_USER,
+          payload: user
+        });
+
+        spotify.getUserPlaylists(user.id, { limit: 50, offset: 0 }).then((response: SpotifyApi.ListOfUsersPlaylistsResponse) => {
           dispatch({
-            type: ActionType.SET_USER,
-            payload: user
+            type: ActionType.SET_PLAYLISTS,
+            payload: response.items
           });
 
-          return router.push('/');
-        }
-      })
-
+          router.push('/');
+        });
+      });
     }
   }, []);
 }
