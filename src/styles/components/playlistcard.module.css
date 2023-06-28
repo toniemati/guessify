@@ -1,0 +1,29 @@
+.playlistCard {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    padding: 20px;
+    border-radius: 1rem;
+    box-shadow: 0 0 10px 5px hsl(0, 0%, 80%);
+    min-width: 250px;
+}
+
+.playlists__imgBox {
+    position: relative;
+    width: 100%;
+    height: 200px;
+}
+
+.playlists__name {
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+.playlists__description {
+    color: hsl(0, 0%, 50%);
+}
+
+.playlists__tracks {
+    color: hsl(0, 0%, 20%);
+}

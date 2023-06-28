@@ -1,4 +1,4 @@
-import { createContext, useContext, useReducer } from 'react';
+import { Context, ContextType, createContext, useContext, useReducer } from 'react';
 import { StateInterface } from './reducer';
 
 interface StateProviderProps {
@@ -17,4 +17,8 @@ export const StateProvider = ({ reducer, initialState, children }: StateProvider
     );
 }
 
-export const useStore = () => useContext(StateContext);
+const s = (): String => {
+    return '';
+}
+
+export const useStore = (): [StateInterface, any] => useContext(StateContext);
