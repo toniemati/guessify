@@ -2,6 +2,11 @@
     width: 100%;
 }
 
+.playlistsList a {
+    text-decoration: none;
+    color: black;
+}
+
 .playlistsList__Header {
     font-size: 32px;
     padding: 10px;

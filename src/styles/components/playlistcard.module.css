@@ -1,29 +1,37 @@
 .playlistCard {
+    height: 100%;
+    width: 100%;
     display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: flex-start;
+    flex-flow: column;
+    row-gap: 0.5rem;
     padding: 20px;
     border-radius: 1rem;
     box-shadow: 0 0 10px 5px hsl(0, 0%, 80%);
-    min-width: 250px;
+    width: 250px;
 }
 
-.playlists__imgBox {
+.playlistCard__imgBox {
     position: relative;
     width: 100%;
     height: 200px;
 }
 
-.playlists__name {
+.playlistCard__dataBox {
+    display: flex;
+    flex-flow: column;
+    flex: 1;
+    justify-content: space-between;
+}
+
+.playlistCard__name {
     font-size: 1.2rem;
     font-weight: 800;
 }
 
-.playlists__description {
+.playlistCard__description {
     color: hsl(0, 0%, 50%);
 }
 
-.playlists__tracks {
+.playlistCard__tracks {
     color: hsl(0, 0%, 20%);
 }

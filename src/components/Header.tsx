@@ -21,11 +21,10 @@ const Header = (props: HeaderProps) => {
         });
     }
 
-    return (
+    return user ? (
         <div className={styles.header}>
             <div className={styles.headerLinks}>
                 <Link className={currentPath === '/' ? styles.active : undefined} href='/'>Home</Link>
-                <Link className={currentPath === '/game' ? styles.active : undefined} href='/game'>Game</Link>
                 <Link className={currentPath === '/stats' ? styles.active : undefined} href='/stats'>Stats</Link>
             </div>
 
@@ -38,15 +37,17 @@ const Header = (props: HeaderProps) => {
                     {showUserName ? user.display_name : 'logout'}
                 </div>
 
-                <Image
-                    alt={user.display_name}
-                    src={user.images[0].url}
-                    width={40}
-                    height={40}
-                />
+                {user.images?.length ? (
+                    <Image
+                        alt={user.display_name ?? 'user image'}
+                        src={user.images[0].url}
+                        width={40}
+                        height={40}
+                    />
+                ) : null}
             </div>
         </div>
-    )
+    ) : null;
 }
 
 export default Header;
