@@ -1,5 +1,7 @@
 import { useStore } from '@/app/context';
 import Layout from '@/components/Layout';
+import SelectDifficulty, { Difficulty } from '@/components/SelectDifficulty';
+import SelectVolume from '@/components/SelectVolume';
 import useAuth from '@/hooks/useAuth';
 import styles from '@/styles/pages/playlist.module.css';
 import { useEffect, useState } from 'react';
@@ -10,37 +12,36 @@ interface PlaylistProps {
 
 const Playlist = ({ id }: PlaylistProps) => {
     const auth = useAuth();
-    const [{ spotify, playlists }, dispatch] = useStore();
 
+    const [{ spotify, playlists }] = useStore();
     const playlist = playlists.find(playlist => playlist.id === id);
-    const [playlistTracks, setPlaylistTracks] = useState<SpotifyApi.PlaylistTrackObject[]>([]);
-    const [audio, setAudio] = useState(new Audio);
+    const [tracks, setTracks] = useState<SpotifyApi.TrackObjectFull[]>([]);
 
-    const shuffle = () => {
-        stop();
-        
-        const idx = Math.floor(Math.random() * playlistTracks.length);
+    const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
 
-        audio.src = playlistTracks[idx].track.preview_url;
+    const [difficulty, setDifficulty] = useState<Difficulty | null>(null);
+    const [volume, setVolume] = useState<Number | null>(null);
+    const [previewTrack, setPreviewTrack] = useState<SpotifyApi.TrackObjectFull | null>(null);
 
-        audio.volume = 0.1;
+    const handleSelectDifficulty = (difficulty: Difficulty): void => {
+        setDifficulty(difficulty);
+
+        setPreviewTrack(getRandomTrack);
     }
 
-    const play = () => {
-        audio.play();
+    const handleSelectVolume = (volume: Number): void => {
+        setVolume(volume);
     }
 
-    const stop = () => {
-        audio.pause();
-    }
+    const getRandomTrack = (): SpotifyApi.TrackObjectFull => {
+        const index = Math.floor(Math.random() * tracks.length);
 
-    const info = () => {
-        console.log(audio.currentTime, audio.duration);
+        return tracks[index];
     }
 
     useEffect(() => {
         const getTracks = async () => {
-            const tracks: SpotifyApi.PlaylistTrackObject[] = [];
+            const tracks: SpotifyApi.TrackObjectFull[] = [];
 
             for (let i = 0; i < (playlist?.tracks.total ?? 100); i += 100) {
                 const options = { limit: 100, offset: i }
@@ -48,36 +49,37 @@ const Playlist = ({ id }: PlaylistProps) => {
                 const response = await spotify.getPlaylistTracks(id, options);
 
                 response.items.forEach(item => {
-                    if (item.track.preview_url) {
-                        tracks.push(item);
+                    const track = item.track as SpotifyApi.TrackObjectFull;
+
+                    if (track.preview_url) {
+                        tracks.push(track);
                     }
                 });
             }
 
-            setPlaylistTracks(tracks);
+            setTracks(tracks);
+            setAudio(new Audio);
         }
 
         getTracks();
-
-        return () => {
-            stop();
-        }
     }, []);
 
     return auth ? (
         <Layout>
             <div className={styles.playlist}>
-                <h1>Playlist</h1>
+                <h2>difficulty: {difficulty?.time}</h2>
+                <h2>volume: {volume?.toString()}</h2>
 
-                <div>tracks: {playlistTracks.length}</div>
+                {!difficulty ? (
+                    <SelectDifficulty onSelectDifficulty={handleSelectDifficulty} />
+                ) : null}
 
-                <button onClick={shuffle}>shuffle</button>
-                <br />
-                <button onClick={play}>play</button>
-                <br />
-                <button onClick={stop}>stop</button>
-                <br />
-                <button onClick={info}>info</button>
+                {difficulty && !volume ? (
+                    <SelectVolume
+                        previewTrack={previewTrack}
+                        onSelectVolume={handleSelectVolume}
+                    />
+                ) : null}
             </div>
         </Layout>
     ) : null;
