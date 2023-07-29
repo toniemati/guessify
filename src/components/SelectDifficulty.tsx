@@ -27,16 +27,29 @@ const SelectDifficulty = ({ onSelectDifficulty }: {
 }) => {
     return (
         <div className={styles.selectDifficulty}>
-            <div onClick={() => onSelectDifficulty(DIFFICULTIES.EASY)}>
-                easy
-            </div>
+            <div className={styles.selectDifficulty__text}>Select difficulty</div>
 
-            <div onClick={() => onSelectDifficulty(DIFFICULTIES.NORMAL)}>
-                normal
-            </div>
+            <div className={styles.selectDifficulty__list}>
+                <div
+                    className={styles.selectDifficulty__item}
+                    onClick={() => onSelectDifficulty(DIFFICULTIES.EASY)}
+                >
+                    easy
+                </div>
 
-            <div onClick={() => onSelectDifficulty(DIFFICULTIES.HARD)}>
-                hard
+                <div
+                    className={styles.selectDifficulty__item}
+                    onClick={() => onSelectDifficulty(DIFFICULTIES.NORMAL)}
+                >
+                    normal
+                </div>
+
+                <div
+                    className={styles.selectDifficulty__item}
+                    onClick={() => onSelectDifficulty(DIFFICULTIES.HARD)}
+                >
+                    hard
+                </div>
             </div>
         </div>
     )

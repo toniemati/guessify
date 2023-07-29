@@ -1,3 +1,32 @@
 .selectDifficulty {
-    color: initial;
+    padding: 3rem 0;
+    display: flex;
+    flex-flow: column;
+    align-items: center;
+    row-gap: 2rem;
+}
+
+.selectDifficulty__text {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.selectDifficulty__list {
+    display: flex;
+    flex-flow: column;
+    row-gap: 1rem;
+}
+
+.selectDifficulty__item {
+    width: 200px;
+    height: 50px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: #00B2C9;
+    color: white;
+    border-radius: 10px;
+    text-transform: uppercase;
+    cursor: pointer;
 }

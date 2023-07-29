@@ -1,3 +1,36 @@
 .selectVolume {
-    color: initial;
+    padding: 3rem 0;
+    display: flex;
+    flex-flow: column;
+    align-items: center;
+    row-gap: 2rem;
+}
+
+.selectVolume__text {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.selectVolume__volume {
+    display: flex;
+    flex-flow: column;
+    row-gap: 1rem;
+}
+
+.selectVolume__input {
+    cursor: pointer;
+}
+
+.selectVolume__button {
+    width: 200px;
+    height: 50px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: #007BDF;
+    color: white;
+    border-radius: 10px;
+    text-transform: uppercase;
+    cursor: pointer;
 }

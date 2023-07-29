@@ -32,16 +32,29 @@ const SelectVolume = ({ previewTrack, onSelectVolume }: {
 
     return previewTrack ? (
         <div className={styles.selectVolume}>
-            <input
-                type="range"
-                value={volume}
-                min={0}
-                max={1}
-                step={0.05}
-                onInput={(e) => setVolume(+(e.target as HTMLInputElement).value)}
-            />
+            <div className={styles.selectVolume__text}>
+                Select volume
+            </div>
 
-            <div onClick={() => onSelectVolume(volume)}>select</div>
+            <div className={styles.selectVolume__volume}>
+                {volume}
+                <input
+                    className={styles.selectVolume__input}
+                    type='range'
+                    value={volume}
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    onInput={(e) => setVolume(+(e.target as HTMLInputElement).value)}
+                />
+
+                <div
+                    className={styles.selectVolume__button}
+                    onClick={() => onSelectVolume(volume)}
+                >
+                    select
+                </div>
+            </div>
         </div>
     ) : null;
 }

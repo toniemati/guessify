@@ -2,6 +2,7 @@ import styles from '@/styles/components/game.module.css';
 import { useState } from 'react';
 import SelectDifficulty, { Difficulty } from './SelectDifficulty';
 import SelectVolume from './SelectVolume';
+import Loading from './Loading';
 
 const Game = ({ tracks }: {
     tracks: SpotifyApi.TrackObjectFull[];
@@ -28,10 +29,6 @@ const Game = ({ tracks }: {
 
     return tracks.length ? (
         <div className={styles.game}>
-            <h2>difficulty: {difficulty?.time}</h2>
-
-            <h2>volume: {volume?.toString()}</h2>
-
             {!difficulty ? (
                 <SelectDifficulty onSelectDifficulty={handleSelectDifficulty} />
             ) : null}
@@ -42,8 +39,22 @@ const Game = ({ tracks }: {
                     onSelectVolume={handleSelectVolume}
                 />
             ) : null}
+
+            {difficulty && volume ? (
+                <>
+                    <h2>game:</h2>
+
+                    <div>
+                        <h3>difficulty: {difficulty?.time}</h3>
+                        <h3>volume: {volume?.toString()}</h3>
+                        <h3>tracks: {tracks.length}</h3>
+                    </div>
+                </>
+            ) : null}
         </div>
-    ) : null;
+    ) : (
+        <Loading />
+    );
 }
 
 export default Game;

@@ -1,6 +1,7 @@
 import { useStore } from '@/app/context';
 import Game from '@/components/Game';
 import Layout from '@/components/Layout';
+import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 
 const Album = ({ id }: {
@@ -8,6 +9,7 @@ const Album = ({ id }: {
 }) => {
     const [{ spotify }] = useStore();
     const [tracks, setTracks] = useState<SpotifyApi.TrackObjectFull[]>([]);
+    const router = useRouter();
 
     useEffect(() => {
         if (!spotify.getAccessToken()) {
@@ -15,10 +17,16 @@ const Album = ({ id }: {
         }
 
         const getAlbumTracks = async () => {
-            const album = await spotify.getAlbum(id);
+            let album;
+
+            try {
+                album = await spotify.getAlbum(id);
+            } catch (e) {
+                album = null;
+            }
 
             if (!album) {
-                return;
+                return router.push('/');
             }
 
             console.log({ album });
