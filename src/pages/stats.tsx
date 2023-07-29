@@ -8,7 +8,7 @@ const Stats = () => {
   return auth ? (
     <Layout>
       <div className={styles.stats}>
-        <h1>Stats</h1>
+        <h2 className={styles.stats__header}>Stats</h2>
       </div>
     </Layout>
   ) : null;

@@ -1,3 +1,10 @@
 .stats {
-    color: red;
+    padding: 1rem;
+}
+
+.stats__header {
+    font-size: 32px;
+    padding: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
 }

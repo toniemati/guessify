@@ -9,7 +9,7 @@ export interface StateInterface {
 export const initialState: StateInterface = {
     spotify: new SpotifyWebApi(),
     user: null,
-    playlists: [],
+    playlists: [], // TODO do wywalenia playlisty
 }
 
 interface ActionInterface {

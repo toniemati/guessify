@@ -1,0 +1,64 @@
+import { useStore } from '@/app/context';
+import Game from '@/components/Game';
+import Layout from '@/components/Layout';
+import useAuth from '@/hooks/useAuth';
+import { useEffect, useState } from 'react';
+
+interface AlbumProps {
+    id: string;
+}
+
+const Album = ({ id }: AlbumProps) => {
+    const auth = useAuth();
+
+    const [{ spotify }] = useStore();
+    const [tracks, setTracks] = useState<SpotifyApi.TrackObjectFull[]>([]);
+
+    useEffect(() => {
+        const getAlbumTracks = async () => {
+            const album = await spotify.getAlbum(id);
+
+            if (!album) {
+                return;
+            }
+
+            const tracks: SpotifyApi.TrackObjectFull[] = [];
+
+            for (let i = 0; i < (album?.tracks.total ?? 50); i += 50) {
+                const options = { limit: 50, offset: i }
+
+                const response = await spotify.getAlbumTracks(id, options);
+
+                response.items.forEach(item => {
+                    const track = item as SpotifyApi.TrackObjectFull;
+
+                    if (track && track.preview_url) {
+                        tracks.push(track);
+                    }
+                });
+            }
+
+            setTracks(tracks);
+        }
+
+        getAlbumTracks();
+    }, []);
+
+    return auth ? (
+        <Layout>
+            <Game tracks={tracks} />
+        </Layout>
+    ) : null;
+}
+
+export const getServerSideProps = (context: any) => {
+    const { query: { id } } = context;
+
+    return {
+        props: {
+            id
+        }
+    }
+}
+
+export default Album;

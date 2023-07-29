@@ -1,0 +1,24 @@
+.search {
+    padding: 1rem;
+}
+
+.search__header {
+    font-size: 32px;
+    padding: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.search__inputBox {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.search__input {
+    outline: none;
+    border: 1px solid #1ED760;
+    border-radius: 10px 5px 10px 5px;
+    padding: 5px 10px;
+    min-width: 250px;
+}

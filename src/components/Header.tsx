@@ -25,7 +25,10 @@ const Header = (props: HeaderProps) => {
         <div className={styles.header}>
             <div className={styles.headerLinks}>
                 <Link className={currentPath === '/' ? styles.active : undefined} href='/'>Home</Link>
+
                 <Link className={currentPath === '/stats' ? styles.active : undefined} href='/stats'>Stats</Link>
+
+                <Link className={currentPath === '/search' ? styles.active : undefined} href='/search'>Search</Link>
             </div>
 
             <div className={styles.headerUser}>
