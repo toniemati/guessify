@@ -6,11 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useState } from "react";
 
-interface HeaderProps {
-    //
-}
-
-const Header = (props: HeaderProps) => {
+const Header = () => {
     const [{ user }, dispatch] = useStore();
     const [showUserName, setShowUserName] = useState(true);
     const { asPath: currentPath } = useRouter();

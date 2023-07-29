@@ -1,26 +1,27 @@
 import { useStore } from '@/app/context';
 import Game from '@/components/Game';
 import Layout from '@/components/Layout';
-import useAuth from '@/hooks/useAuth';
 import { useEffect, useState } from 'react';
 
-interface PlaylistProps {
+const Playlist = ({ id }: {
     id: string;
-}
-
-const Playlist = ({ id }: PlaylistProps) => {
-    const auth = useAuth();
-
+}) => {
     const [{ spotify }] = useStore();
     const [tracks, setTracks] = useState<SpotifyApi.TrackObjectFull[]>([]);
 
     useEffect(() => {
+        if (!spotify.getAccessToken()) {
+            return;
+        }
+
         const getPlaylistTracks = async () => {
             const playlist = await spotify.getPlaylist(id);
 
             if (!playlist) {
                 return;
             }
+
+            console.log({ playlist });
 
             const tracks: SpotifyApi.TrackObjectFull[] = [];
 
@@ -42,13 +43,13 @@ const Playlist = ({ id }: PlaylistProps) => {
         }
 
         getPlaylistTracks();
-    }, []);
+    }, [spotify.getAccessToken()]);
 
-    return auth ? (
+    return (
         <Layout>
             <Game tracks={tracks} />
         </Layout>
-    ) : null;
+    )
 }
 
 export const getServerSideProps = (context: any) => {

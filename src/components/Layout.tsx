@@ -1,11 +1,9 @@
 import Footer from "./Footer";
 import Header from "./Header";
 
-interface LayoutProps {
+const Layout = ({ children }: {
     children: React.ReactNode;
-}
-
-const Layout = ({ children }: LayoutProps) => {
+}) => {
     return (
         <>
             <Header />

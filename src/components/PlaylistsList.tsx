@@ -1,9 +1,25 @@
 import { useStore } from '@/app/context';
 import styles from '@/styles/components/playlistslist.module.css';
 import PlaylistCard from './PlaylistCard';
+import { useEffect, useState } from 'react';
 
 const PlaylistsList = () => {
-    const [{ playlists }] = useStore();
+    const [{ spotify, user }] = useStore();
+    const [playlists, setPlaylists] = useState<SpotifyApi.PlaylistObjectSimplified[]>([]);
+
+    useEffect(() => {
+        if (!user) {
+            return;
+        }
+
+        const getData = async () => {
+            const { items } = await spotify.getUserPlaylists(user.id, { limit: 50, offset: 0 });
+
+            setPlaylists(items);
+        }
+
+        getData();
+    }, [user]);
 
     return playlists.length ? (
         <div className={styles.playlistsList}>

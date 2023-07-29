@@ -2,11 +2,9 @@ import style from '@/styles/components/playlistcard.module.css';
 import Image from 'next/image';
 import Link from 'next/link';
 
-interface PlaylistCardProps {
-    playlist: SpotifyApi.PlaylistObjectSimplified
-}
-
-const PlaylistCard = ({ playlist }: PlaylistCardProps) => {
+const PlaylistCard = ({ playlist }: {
+    playlist: SpotifyApi.PlaylistObjectSimplified;
+}) => {
     return (
         <Link href={`/playlist/${playlist.id}`}>
             <div className={style.playlistCard}>

@@ -1,15 +1,10 @@
 import { useStore } from '@/app/context';
 import Layout from '@/components/Layout';
-import useAuth from '@/hooks/useAuth';
 import styles from '@/styles/pages/search.module.css';
 import { useRouter } from 'next/router';
 import { KeyboardEvent, useState } from 'react';
 
 const Search = () => {
-    const auth = useAuth();
-
-    console.log(auth);
-
     const router = useRouter();
 
     const [{ spotify }] = useStore();
@@ -43,7 +38,7 @@ const Search = () => {
         const albums = await searchAlbums(search);
         const playlists = await searchPlaylists(search);
 
-        console.log({albums, playlists});
+        console.log({ albums, playlists });
 
         // console.log('xd');
 
@@ -53,7 +48,7 @@ const Search = () => {
         // router.push('/playlist/' + '0dawUYtGf7s4bMGhB0ZIu5');
     }
 
-    return auth ? (
+    return (
         <Layout>
             <div className={styles.search}>
                 <h2 className={styles.search__header}>Search</h2>
@@ -69,7 +64,7 @@ const Search = () => {
                 </div>
             </div>
         </Layout>
-    ) : null;
+    )
 }
 
 export default Search;

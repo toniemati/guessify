@@ -1,38 +1,24 @@
-import { useStore } from "@/app/context";
-import { ActionType } from "@/app/reducer";
 import { getTokenFromUrl } from "@/app/spotify";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
 
 const Auth = () => {
-  const [{ spotify }, dispatch] = useStore();
   const router = useRouter();
 
   useEffect(() => {
-    const { access_token } = getTokenFromUrl();
+    const { access_token, expires_in } = getTokenFromUrl();
 
     if (!access_token) {
       router.push('/login');
     } else {
-      //* setting access token
-      spotify.setAccessToken(access_token);
+      localStorage.clear();
 
-      //* get loged user data
-      spotify.getMe().then((user: SpotifyApi.CurrentUsersProfileResponse) => {
-        dispatch({
-          type: ActionType.SET_USER,
-          payload: user
-        });
+      localStorage.setItem('spotify', JSON.stringify({
+        access_token,
+        expires_on: Date.now() + (expires_in * 1000)
+      }));
 
-        spotify.getUserPlaylists(user.id, { limit: 50, offset: 0 }).then((response: SpotifyApi.ListOfUsersPlaylistsResponse) => {
-          dispatch({
-            type: ActionType.SET_PLAYLISTS,
-            payload: response.items
-          });
-
-          router.push('/');
-        });
-      });
+      router.push('/');
     }
   }, []);
 }

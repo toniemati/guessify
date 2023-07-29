@@ -1,13 +1,10 @@
-
 import styles from '@/styles/components/selectvolume.module.css';
 import { useEffect, useState } from 'react';
 
-interface SelectVolumeProps {
+const SelectVolume = ({ previewTrack, onSelectVolume }: {
     previewTrack: SpotifyApi.TrackObjectFull | null;
     onSelectVolume: (volume: Number) => void
-}
-
-const SelectVolume = ({ previewTrack, onSelectVolume }: SelectVolumeProps) => {
+}) => {
     const [volume, setVolume] = useState(0.05);
     const [audio, setAudio] = useState(new Audio);
 

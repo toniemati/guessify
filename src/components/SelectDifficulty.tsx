@@ -1,9 +1,5 @@
 import styles from '@/styles/components/selectdifficulty.module.css';
 
-interface SelectDifficultyProps {
-    onSelectDifficulty: (difficulty: Difficulty) => void;
-}
-
 enum DifficultyKeys {
     EASY = 'EASY',
     NORMAL = 'NORMAL',
@@ -26,7 +22,9 @@ const DIFFICULTIES: { [key in DifficultyKeys]: Difficulty } = {
     }
 }
 
-const SelectDifficulty = ({ onSelectDifficulty }: SelectDifficultyProps) => {
+const SelectDifficulty = ({ onSelectDifficulty }: {
+    onSelectDifficulty: (difficulty: Difficulty) => void;
+}) => {
     return (
         <div className={styles.selectDifficulty}>
             <div onClick={() => onSelectDifficulty(DIFFICULTIES.EASY)}>
