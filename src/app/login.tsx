@@ -15,12 +15,12 @@ const LoginProvider = ({ children }: {
     const router = useRouter();
 
     useEffect(() => {
-        const spotifyData: SpotifyType = JSON.parse(localStorage.getItem('spotify') ?? '');
+        const spotifyData: SpotifyType = JSON.parse(localStorage.getItem('spotify') ?? '{}');
 
         const now = Date.now();
         const expires = spotifyData.expires_on;
 
-        if (expires <= now) {
+        if (!Object.keys(spotifyData).length || expires <= now) {
             router.push('/login');
         } else {
             spotify.setAccessToken(spotifyData.access_token);
