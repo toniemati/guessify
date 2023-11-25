@@ -6,7 +6,7 @@
     top: 0;
     padding: 1rem;
     background: #f9f9f9;
-    z-index: 999;
+    z-index: 1;
 }
 
 .headerLinks {

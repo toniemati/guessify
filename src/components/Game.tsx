@@ -1,60 +1,148 @@
 import styles from '@/styles/components/game.module.css';
-import { useState } from 'react';
-import SelectDifficulty, { Difficulty } from './SelectDifficulty';
-import SelectVolume from './SelectVolume';
-import Loading from './Loading';
+import { useEffect, useState } from 'react';
+import { Difficulty } from './SelectDifficulty';
 
-const Game = ({ tracks }: {
+const MAX_ROUND = 10;
+
+type StatType = {
+    round: number;
+    guessTrack: SpotifyApi.TrackObjectFull;
+    fourTracks: SpotifyApi.TrackObjectFull[];
+    guessed: boolean;
+}
+
+const Game = ({ tracks, difficulty }: {
     tracks: SpotifyApi.TrackObjectFull[];
+    difficulty: Difficulty;
 }) => {
-    const [difficulty, setDifficulty] = useState<Difficulty | null>(null);
-    const [volume, setVolume] = useState<Number | null>(null);
-    const [previewTrack, setPreviewTrack] = useState<SpotifyApi.TrackObjectFull | null>(null);
+    const [round, setRound] = useState(0);
+    const [ended, setEnded] = useState(false);
+    const [volume, setVolume] = useState(0.05);
+    const [stats, setStats] = useState<StatType[]>([]);
 
-    const handleSelectDifficulty = (difficulty: Difficulty): void => {
-        setDifficulty(difficulty);
+    const [audio] = useState(new Audio);
+    const [audioTimeout, setAudioTimeout] = useState<NodeJS.Timer>();
 
-        setPreviewTrack(getRandomTrack);
+    const [usedTracks, setUsedTracks] = useState<SpotifyApi.TrackObjectFull[]>([]);
+    const [fourTracks, setFourTracks] = useState<SpotifyApi.TrackObjectFull[]>([]);
+    const [guessTrack, setGuessTrack] = useState<SpotifyApi.TrackObjectFull>();
+
+    const getRandomTrack = (tracks: SpotifyApi.TrackObjectFull[]): SpotifyApi.TrackObjectFull => {
+        const idx = Math.floor(Math.random() * tracks.length);
+
+        return tracks[idx];
     }
 
-    const handleSelectVolume = (volume: Number): void => {
-        setVolume(volume);
+    const playRound = () => {
+        clearTimeout(audioTimeout);
+        setAudioTimeout(undefined);
+
+        setRound(prev => prev + 1);
+
+        const newFourTracks: SpotifyApi.TrackObjectFull[] = [];
+
+        Array(4)
+            .fill(0)
+            .forEach(_ => newFourTracks
+                .push(getRandomTrack(tracks
+                    .filter(track => ![...newFourTracks, ...usedTracks]
+                        .map(t => t.id)
+                        .includes(track.id)
+                    )
+                ))
+            );
+
+        const newGuessTrack = getRandomTrack(newFourTracks);
+
+        setUsedTracks(prev => [...prev, newGuessTrack]);
+        setFourTracks(newFourTracks);
+        setGuessTrack(newGuessTrack);
+
+        audio.volume = volume;
+        audio.src = newGuessTrack.preview_url;
+        audio.play();
+
+        setAudioTimeout(setTimeout(() => {
+            handleEmptyGuess();
+        }, difficulty.time * 1000));
     }
 
-    const getRandomTrack = (): SpotifyApi.TrackObjectFull => {
-        const index = Math.floor(Math.random() * tracks.length);
+    const handleGuess = (guess: SpotifyApi.TrackObjectFull) => {
+        clearTimeout(audioTimeout);
+        setAudioTimeout(undefined);
 
-        return tracks[index];
+        if (!guessTrack) return;
+
+        let guessed = false;
+
+        if (guess.id === guessTrack.id) {
+            guessed = true;
+        }
+
+        setStats(prev => [...prev, {
+            round,
+            guessTrack,
+            fourTracks,
+            guessed
+        }]);
+
+        if (round < MAX_ROUND) {
+            playRound();
+        } else {
+            setEnded(true);
+            audio.pause();
+        }
     }
 
-    return tracks.length ? (
+    // TODO cos nie działo :(
+    const handleEmptyGuess = () => {
+        clearTimeout(audioTimeout);
+        setAudioTimeout(undefined);
+
+        playRound();
+    }
+
+    useEffect(() => {
+        playRound();
+
+        return () => {
+            audio.pause();
+            clearTimeout(audioTimeout);
+            setAudioTimeout(undefined);
+        }
+    }, []);
+
+    return (
         <div className={styles.game}>
-            {!difficulty ? (
-                <SelectDifficulty onSelectDifficulty={handleSelectDifficulty} />
-            ) : null}
+            {!ended ? (
+                <div>
+                    <div>Round {round} / {MAX_ROUND}</div>
 
-            {difficulty && !volume ? (
-                <SelectVolume
-                    previewTrack={previewTrack}
-                    onSelectVolume={handleSelectVolume}
-                />
-            ) : null}
-
-            {difficulty && volume ? (
-                <>
-                    <h2>game:</h2>
+                    <div>cabel</div>
 
                     <div>
-                        <h3>difficulty: {difficulty?.time}</h3>
-                        <h3>volume: {volume?.toString()}</h3>
-                        <h3>tracks: {tracks.length}</h3>
+                        <b>guess track: {guessTrack?.id}</b>
                     </div>
-                </>
-            ) : null}
+
+                    <div>
+                        {fourTracks.map(track => (
+                            <div
+                                key={track.id}
+                                onClick={() => handleGuess(track)}
+                            >
+                                {track.name}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            ) : (
+                <div>
+                    <div>correct: {stats.filter(s => s.guessed).length}</div>
+                    <div>incorrect: {stats.filter(s => !s.guessed).length}</div>
+                </div>
+            )}
         </div>
-    ) : (
-        <Loading />
-    );
+    )
 }
 
 export default Game;

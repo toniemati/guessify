@@ -1,0 +1,30 @@
+.beforeStart {
+    width: 100vw;
+    height: 100vh;
+    background: hsla(0, 0%, 20%, 75%);
+    color: #1ED760;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    font-size: 100px;
+}
+
+.beforeStart__text {
+    position: absolute;
+    animation: 1s infinite inout;
+}
+
+@keyframes inout {
+    from {
+        transform: translateX(0%);
+        left: 100%;
+    }
+
+    to {
+        transform: translateX(-100%);
+        left: 0%;
+    }
+}

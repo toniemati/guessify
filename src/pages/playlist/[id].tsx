@@ -1,15 +1,21 @@
 import { useStore } from '@/app/context';
 import Game from '@/components/Game';
 import Layout from '@/components/Layout';
+import SelectDifficulty, { Difficulty } from '@/components/SelectDifficulty';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
+import BeforeStart from '@/components/BeforeStart';
+import Loading from '@/components/Loading';
 
 const Playlist = ({ id }: {
     id: string;
 }) => {
     const [{ spotify }] = useStore();
-    const [tracks, setTracks] = useState<SpotifyApi.TrackObjectFull[]>([]);
     const router = useRouter();
+
+    const [tracks, setTracks] = useState<SpotifyApi.TrackObjectFull[]>([]);
+    const [started, setStarted] = useState(true); // TODO do zmiany na false potem
+
 
     useEffect(() => {
         if (!spotify.getAccessToken()) {
@@ -26,10 +32,12 @@ const Playlist = ({ id }: {
             }
 
             if (!playlist) {
+                alert('Nie znaleziono danej playlisty');
+                return router.push('/');
+            } else if (playlist.tracks.total < 10) {
+                alert('Playlista ma za mało piosenek (co najmniej 10)');
                 return router.push('/');
             }
-
-            console.log({ playlist });
 
             const tracks: SpotifyApi.TrackObjectFull[] = [];
 
@@ -53,9 +61,21 @@ const Playlist = ({ id }: {
         getPlaylistTracks();
     }, [spotify.getAccessToken()]);
 
+    const [difficulty, setDifficulty] = useState<Difficulty | null>(null);
+
+    const handleSelectDifficulty = (difficulty: Difficulty) => {
+        setDifficulty(difficulty);
+    }
+
     return (
         <Layout>
-            <Game tracks={tracks} />
+            {!difficulty && tracks.length
+                ? <SelectDifficulty onSelectDifficulty={handleSelectDifficulty} />
+                : difficulty && tracks.length && !started
+                    ? <BeforeStart onStart={() => setStarted(true)} />
+                    : difficulty && tracks.length && started
+                        ? <Game tracks={tracks} difficulty={difficulty} />
+                        : <Loading />}
         </Layout>
     )
 }
