@@ -1,4 +1,4 @@
-import style from '@/styles/components/playlistcard.module.css';
+import style from './playlistcard.module.scss';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -10,7 +10,7 @@ const PlaylistCard = ({ playlist }: {
             <div className={style.playlistCard}>
                 <div className={style.playlistCard__imgBox}>
                     <Image
-                        src={playlist.images[0].url}
+                        src={playlist.images[0]?.url}
                         alt={playlist.name}
                         fill={true}
                         style={{

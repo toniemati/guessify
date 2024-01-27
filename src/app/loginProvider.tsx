@@ -4,8 +4,8 @@ import { useStore } from "./context";
 import { ActionType } from "./reducer";
 
 type SpotifyType = {
-    access_token: string;
-    expires_on: number;
+    access_token?: string;
+    expires_on?: number;
 }
 
 const LoginProvider = ({ children }: {
@@ -15,15 +15,8 @@ const LoginProvider = ({ children }: {
     const router = useRouter();
 
     useEffect(() => {
-        const spotifyData: SpotifyType = JSON.parse(localStorage.getItem('spotify') ?? '{}');
-
-        const now = Date.now();
-        const expires = spotifyData.expires_on;
-
-        if (!Object.keys(spotifyData).length || expires <= now) {
-            router.push('/login');
-        } else {
-            spotify.setAccessToken(spotifyData.access_token);
+        const setAccessToken = async (token: string) => {
+            spotify.setAccessToken(token);
 
             spotify.getMe().then((user: SpotifyApi.CurrentUsersProfileResponse) => {
                 dispatch({
@@ -31,6 +24,17 @@ const LoginProvider = ({ children }: {
                     payload: user
                 });
             });
+        }
+
+        const spotifyData: SpotifyType = JSON.parse(localStorage.getItem('spotify') ?? '{}');
+
+        const now = Date.now();
+        const { expires_on, access_token } = spotifyData;
+
+        if (!expires_on || !access_token || expires_on <= now) {
+            router.push('/login');
+        } else {
+            setAccessToken(access_token);
         }
     }, []);
 

@@ -1,7 +1,11 @@
+import { useStore } from "@/app/context";
+
 const Footer = () => {
-    return (
+    const [{ user }] = useStore();
+
+    return user ? (
         <div>Footer</div>
-    )
+    ) : null;
 }
 
 export default Footer;

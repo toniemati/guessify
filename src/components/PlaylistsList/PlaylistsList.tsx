@@ -1,7 +1,9 @@
+import styles from './playlistslist.module.scss';
+
 import { useStore } from '@/app/context';
-import styles from '@/styles/components/playlistslist.module.css';
-import PlaylistCard from './PlaylistCard';
 import { useEffect, useState } from 'react';
+
+import PlaylistCard from './PlaylistCard/PlaylistCard';
 
 const PlaylistsList = () => {
     const [{ spotify, user }] = useStore();
@@ -23,15 +25,15 @@ const PlaylistsList = () => {
 
     return playlists.length ? (
         <div className={styles.playlistsList}>
-            <h2 className={styles.playlistsList__Header}>Your playlists</h2>
+            <h2 className={styles.playlistsList__header}>Your playlists</h2>
 
-            <div className={styles.playlistList__list}>
+            <div className={styles.playlistsList__list}>
                 {playlists.map(playlist => (
                     <PlaylistCard playlist={playlist} key={playlist.id} />
                 ))}
             </div>
         </div>
-    ) : null
+    ) : null;
 }
 
 export default PlaylistsList;

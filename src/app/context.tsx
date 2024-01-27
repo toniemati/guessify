@@ -9,7 +9,7 @@ export const StateProvider = ({ reducer, initialState, children }: {
     children: React.ReactNode;
 }) => {
     return (
-        <StateContext.Provider value={useReducer(reducer, initialState)}>
+        <StateContext.Provider value={useReducer(reducer, { ...initialState })}>
             {children}
         </StateContext.Provider>
     );

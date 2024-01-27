@@ -1,5 +1,4 @@
 import { useStore } from '@/app/context';
-import Layout from '@/components/Layout';
 import styles from '@/styles/pages/search.module.css';
 import { useRouter } from 'next/router';
 import { KeyboardEvent, useState } from 'react';
@@ -49,7 +48,6 @@ const Search = () => {
     }
 
     return (
-        <Layout>
             <div className={styles.search}>
                 <h2 className={styles.search__header}>Search</h2>
 
@@ -63,7 +61,6 @@ const Search = () => {
                     />
                 </div>
             </div>
-        </Layout>
     )
 }
 

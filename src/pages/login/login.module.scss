@@ -1,0 +1,40 @@
+.login {
+    width: 100vw;
+    height: 100vh;
+    background: hsl(0, 0%, 10%);
+
+    display: grid;
+    place-items: center;
+
+    &__link {
+        text-decoration: none;
+        background: #1DD05D;
+        color: black;
+        font-weight: 600;
+        font-size: 20px;
+        padding: 1rem 1.5rem;
+        border-radius: 20px 5px 20px 5px;
+
+        animation-name: fade-in;
+        animation-duration: 1s;
+
+        transition: all 0.3s ease-in-out;
+
+        &:hover {
+            box-shadow: 0 0 10px 10px #1DD05D;
+
+        }
+    }
+}
+
+@keyframes fade-in {
+    0% {
+        opacity: 0;
+        transform: translateY(-200%);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0%);
+    }
+}

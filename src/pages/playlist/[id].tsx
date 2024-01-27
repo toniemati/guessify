@@ -1,6 +1,5 @@
 import { useStore } from '@/app/context';
 import Game from '@/components/Game';
-import Layout from '@/components/Layout';
 import SelectDifficulty, { Difficulty } from '@/components/SelectDifficulty';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
@@ -68,7 +67,7 @@ const Playlist = ({ id }: {
     }
 
     return (
-        <Layout>
+        <>
             {!difficulty && tracks.length
                 ? <SelectDifficulty onSelectDifficulty={handleSelectDifficulty} />
                 : difficulty && tracks.length && !started
@@ -76,7 +75,7 @@ const Playlist = ({ id }: {
                     : difficulty && tracks.length && started
                         ? <Game tracks={tracks} difficulty={difficulty} />
                         : <Loading />}
-        </Layout>
+        </>
     )
 }
 

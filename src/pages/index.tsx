@@ -1,14 +1,8 @@
-import Layout from '@/components/Layout';
-import PlaylistsList from '@/components/PlaylistsList';
-import styles from '@/styles/pages/index.module.css';
+import PlaylistsList from '@/components/PlaylistsList/PlaylistsList';
 
 const Index = () => {
     return (
-        <Layout>
-            <div className={styles.index}>
-                <PlaylistsList />
-            </div>
-        </Layout>
+        <PlaylistsList />
     )
 }
 

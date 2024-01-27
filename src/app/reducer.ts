@@ -29,8 +29,10 @@ export const reducer = (state: StateInterface, { type, payload }: {
             }
 
         case ActionType.LOGOUT:
-            alert('logout');
-            return state;
+            window.location.href = '/login';
+            localStorage.removeItem('spotify');
+
+            return { ...initialState }
 
         default:
             return state;
