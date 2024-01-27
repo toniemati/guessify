@@ -35,10 +35,10 @@ const Header = () => {
                 </Link>
 
                 <Link
-                    className={currentPath === '/search' ? styles.active : ''}
-                    href='/search'
+                    className={currentPath === '/about' ? styles.active : ''}
+                    href='/about'
                 >
-                    Search
+                    About
                 </Link>
             </div>
 

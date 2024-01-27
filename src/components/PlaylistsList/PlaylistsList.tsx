@@ -25,13 +25,9 @@ const PlaylistsList = () => {
 
     return playlists.length ? (
         <div className={styles.playlistsList}>
-            <h2 className={styles.playlistsList__header}>Your playlists</h2>
-
-            <div className={styles.playlistsList__list}>
-                {playlists.map(playlist => (
-                    <PlaylistCard playlist={playlist} key={playlist.id} />
-                ))}
-            </div>
+            {playlists.map(playlist => (
+                <PlaylistCard playlist={playlist} key={playlist.id} />
+            ))}
         </div>
     ) : null;
 }

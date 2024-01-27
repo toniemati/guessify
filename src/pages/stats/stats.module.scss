@@ -1,0 +1,13 @@
+.stats {
+    display: flex;
+    flex-flow: column;
+    row-gap: 1rem;
+
+    &__header {
+        @include header;
+    }
+
+    &__content {
+        display: block;
+    }
+}

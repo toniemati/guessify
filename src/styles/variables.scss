@@ -12,3 +12,9 @@ $color-third: rgba(125, 125, 125);
 $small: 576px;
 $medium: 768px;
 $large: 992px;
+
+@mixin header {
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
