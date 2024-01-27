@@ -1,9 +1,9 @@
-import styles from '@/styles/components/loading.module.css';
+import styles from './loading.module.scss';
 
 const Loading = () => {
     return (
         <div className={styles.loading}>
-            loading...
+            <div className={styles.loader}/>
         </div>
     )
 }
