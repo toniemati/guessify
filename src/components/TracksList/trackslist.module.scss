@@ -1,0 +1,105 @@
+.tracksList {
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 30px 4fr 3fr 2fr 2fr;
+    gap: 0 20px;
+
+    @media (width < $small) {
+        grid-template-columns: 1fr;
+    }
+
+    .hide__mobile {
+        @media (width < $small) {
+            display: none !important;
+        }
+    }
+
+    .col {
+        display: flex;
+        align-items: center;
+
+        &__header {
+            height: 40px;
+            color: rgb(167, 167, 167);
+        }
+
+        &__item {
+            height: 52px;
+        }
+
+        &__nr {
+            margin-left: auto;
+        }
+
+    }
+
+    .link {
+        cursor: pointer;
+        color: rgb(167, 167, 167);
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    .item__track {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        column-gap: 10px;
+    }
+
+    .track__img {
+        border-radius: 5px;
+    }
+
+    .track__info {
+        color: white;
+        max-width: 350px;
+
+        @media (width < $small) {
+            max-width: 300px;
+        }
+    }
+
+    .info__name {
+        display: block;
+        color: white;
+        font-size: 16px;
+
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+    }
+
+    .explicit {
+        font-size: 9px;
+        background: hsla(0, 0%, 100%, 0.6);
+        color: #121212;
+        border-radius: 3px;
+        padding: 3px 5px;
+        font-weight: bold;
+    }
+
+    .info__artists {
+        display: flex;
+        align-items: center;
+        font-size: 14px;
+        color: rgb(167, 167, 167);
+
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+    }
+
+    .link__album {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 230px;
+    }
+}

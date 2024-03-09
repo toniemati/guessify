@@ -1,11 +1,12 @@
 import Image from 'next/image';
 import styles from './playlistdetails.module.scss';
 import Link from 'next/link';
+import { Track } from '@/pages/playlist/[id]';
 
 const PlaylistDetails = ({ playlist, playlistOwner, playlistTracks }: {
     playlist: SpotifyApi.SinglePlaylistResponse;
     playlistOwner: SpotifyApi.UserProfileResponse;
-    playlistTracks: SpotifyApi.TrackObjectFull[];
+    playlistTracks: Track[];
 }) => {
     console.log({ playlist, playlistOwner, playlistTracks });
     return (

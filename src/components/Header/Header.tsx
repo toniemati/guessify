@@ -42,15 +42,7 @@ const Header = () => {
                 </Link>
             </div>
 
-            <div
-                className={styles.header__user}
-                onClick={handleLogout}
-                title='Logout'
-            >
-                <span className={styles.header__user__logout}>
-                    logout
-                </span>
-
+            <div className={styles.header__user}>
                 {user.images?.length ? (
                     <Image
                         alt={user.display_name ?? 'user image'}

@@ -1,3 +1,21 @@
 .playlist {
     display: block;
 }
+
+.playButton__box {
+    padding: 0 20px;
+}
+
+.disabled {
+    cursor: not-allowed;
+    filter: grayscale(1);
+}
+
+.active {
+    cursor: pointer;
+    transition: transform 0.2s ease-in-out;
+
+    &:hover {
+        transform: scale(1.1);
+    }
+}

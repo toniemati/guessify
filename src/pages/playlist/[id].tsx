@@ -9,6 +9,12 @@ import BeforeStart from '@/components/BeforeStart';
 import Loading from '@/components/Loading/Loading';
 import SpotifyWebApi from 'spotify-web-api-js';
 import PlaylistDetails from '@/components/PlaylistDetails/PlaylistDetails';
+import Image from 'next/image';
+import TracksList from '@/components/TracksList/TracksList';
+
+export type Track = SpotifyApi.PlaylistTrackObject & {
+    track: SpotifyApi.TrackObjectFull;
+}
 
 const Playlist = ({ id }: {
     id: string;
@@ -16,13 +22,22 @@ const Playlist = ({ id }: {
     const [{ spotify }] = useStore();
     const router = useRouter();
 
+    const [loadingTracks, setLoadingTracks] = useState(false);
+
     const [playlist, setPlaylist] = useState<SpotifyApi.SinglePlaylistResponse>();
     const [playlistOwner, setPlaylistOwner] = useState<SpotifyApi.UserProfileResponse>();
-    const [playlistTracks, setPlaylistTracks] = useState<SpotifyApi.TrackObjectFull[]>([]);
+    const [playlistTracks, setPlaylistTracks] = useState<Track[]>([]);
 
     // const [tracks, setTracks] = useState<SpotifyApi.TrackObjectFull[]>([]);
     // const [started, setStarted] = useState(true); // TODO do zmiany na false potem
 
+    const handleClickStartButton = () => {
+        if (loadingTracks) {
+            return
+        }
+
+        alert('start');
+    }
 
     useEffect(() => {
         if (!spotify.getAccessToken()) {
@@ -46,9 +61,11 @@ const Playlist = ({ id }: {
                 setPlaylistOwner(playlistOwner);
 
                 // * Getting playlist tracks
-                const tracks: SpotifyApi.TrackObjectFull[] = [];
+                const tracks: Track[] = [];
 
-                for (let i = 0; i < (playlist?.tracks.total ?? 100); i += 100) {
+                setLoadingTracks(true);
+
+                for (let i = 0; i < (playlist.tracks.total ?? 100); i += 100) {
                     const options = { limit: 100, offset: i }
 
                     const response = await spotify.getPlaylistTracks(id, options);
@@ -57,10 +74,13 @@ const Playlist = ({ id }: {
                         const track = item.track as SpotifyApi.TrackObjectFull;
 
                         if (track && track.preview_url) {
-                            tracks.push(track);
+                            tracks.push(item as Track);
+                            setPlaylistTracks(prev => [...prev, item as Track]);
                         }
                     });
                 }
+
+                setLoadingTracks(false);
 
                 setPlaylistTracks(tracks);
             } catch (e) {
@@ -77,19 +97,31 @@ const Playlist = ({ id }: {
         setDifficulty(difficulty);
     }
 
-    return (
+    return playlist && playlistOwner ? (
         <div className={styles.playlist}>
-            {playlist && playlistOwner ? (
-                <PlaylistDetails
-                    playlist={playlist}
-                    playlistOwner={playlistOwner}
-                    playlistTracks={playlistTracks}
+            <PlaylistDetails
+                playlist={playlist}
+                playlistOwner={playlistOwner}
+                playlistTracks={playlistTracks}
+            />
+
+            <div className={styles.playButton__box}>
+                <Image
+                    src='/play_button.png'
+                    alt='Play'
+                    width={50}
+                    height={50}
+                    onClick={handleClickStartButton}
+                    className={loadingTracks ? styles.disabled : styles.active}
+                    title={loadingTracks ? 'Loading tracks' : 'Start game'}
                 />
-            ) : (
-                <Loading />
-            )}
+            </div>
+
+            <TracksList playlistTracks={playlistTracks} />
         </div>
-    )
+    ) : (
+        <Loading />
+    );
 
     // return (
     //     <>
