@@ -6,8 +6,16 @@ import { ActionType } from "@/app/reducer";
 
 import Link from "next/link";
 import Image from "next/image";
+import { useRef, useState } from 'react';
+import useOutsideClick from '@/app/useOutsideClick';
 
 const Header = () => {
+    const [showMenu, setShowMenu] = useState(false);
+
+    const userRef = useRef<HTMLDivElement>(null);
+
+    useOutsideClick(userRef, () => setShowMenu(false))
+
     const [{ user }, dispatch] = useStore();
     const { asPath: currentPath } = useRouter();
 
@@ -42,15 +50,38 @@ const Header = () => {
                 </Link>
             </div>
 
-            <div className={styles.header__user}>
+            <div
+                className={styles.header__user}
+                onClick={() => setShowMenu(prev => !prev)}
+                ref={userRef}
+            >
                 {user.images?.length ? (
                     <Image
-                        alt={user.display_name ?? 'user image'}
+                        alt={user.display_name ?? 'User image'}
                         src={user.images[0].url}
                         width={40}
                         height={40}
                         className={styles.header__user__image}
                     />
+                ) : null}
+
+                {showMenu ? (
+                    <div className={styles.header__user__menu}>
+                        <div className={styles.header__user__menu__item}>Account</div>
+
+                        <div className={styles.header__user__menu__item}>Profile</div>
+
+                        <div className={styles.header__user__menu__item}>Settings</div>
+
+                        <div className={styles.header__user__menu__br} />
+
+                        <div
+                            className={styles.header__user__menu__item}
+                            onClick={handleLogout}
+                        >
+                            Logout
+                        </div>
+                    </div>
                 ) : null}
             </div>
         </div>
