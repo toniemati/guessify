@@ -27,6 +27,7 @@ const Playlist = ({ id }: {
     const [playlist, setPlaylist] = useState<SpotifyApi.SinglePlaylistResponse>();
     const [playlistOwner, setPlaylistOwner] = useState<SpotifyApi.UserProfileResponse>();
     const [playlistTracks, setPlaylistTracks] = useState<Track[]>([]);
+    const [addedByUsers, setAddedByUsers] = useState<{ [key: string]: SpotifyApi.UserProfileResponse }>({});
 
     // const [tracks, setTracks] = useState<SpotifyApi.TrackObjectFull[]>([]);
     // const [started, setStarted] = useState(true); // TODO do zmiany na false potem
@@ -65,12 +66,14 @@ const Playlist = ({ id }: {
 
                 setLoadingTracks(true);
 
+                const newAddedByUsers: { [key: string]: SpotifyApi.UserProfileResponse } = {};
+
                 for (let i = 0; i < (playlist.tracks.total ?? 100); i += 100) {
                     const options = { limit: 100, offset: i }
 
                     const response = await spotify.getPlaylistTracks(id, options);
 
-                    response.items.forEach(item => {
+                    response.items.forEach(async (item) => {
                         const track = item.track as SpotifyApi.TrackObjectFull;
 
                         if (track && track.preview_url) {
@@ -78,10 +81,29 @@ const Playlist = ({ id }: {
                             setPlaylistTracks(prev => [...prev, item as Track]);
                         }
                     });
+
+                    if (playlist.collaborative) {
+                        const addedByIds = Array.from(new Set(tracks.map(t => t.added_by.id)));
+
+                        for (let i = 0; i < addedByIds.length; i++) {
+                            const id = addedByIds[i];
+
+                            if (Object.keys(newAddedByUsers).includes(id)) {
+                                continue;
+                            }
+
+                            const user = await spotify.getUser(id);
+
+                            if (user.id) {
+                                newAddedByUsers[id] = user;
+                            }
+                        }
+
+                        setAddedByUsers(newAddedByUsers);
+                    }
                 }
 
                 setLoadingTracks(false);
-
                 setPlaylistTracks(tracks);
             } catch (e) {
                 alert('Coś poszło nie tak, spróbuj ponownie poźniej');
@@ -117,7 +139,11 @@ const Playlist = ({ id }: {
                 />
             </div>
 
-            <TracksList playlistTracks={playlistTracks} />
+            <TracksList
+                playlistTracks={playlistTracks}
+                addedByUsers={addedByUsers}
+                collaborative={playlist.collaborative}
+            />
         </div>
     ) : (
         <Loading />

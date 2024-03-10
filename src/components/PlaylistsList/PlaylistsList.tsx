@@ -15,7 +15,19 @@ const PlaylistsList = () => {
         }
 
         const getData = async () => {
-            const { items } = await spotify.getUserPlaylists(user.id, { limit: 50, offset: 0 });
+            const items: SpotifyApi.PlaylistObjectSimplified[] = [];
+
+            const response = await spotify.getUserPlaylists(user.id, { limit: 50, offset: 0 });
+
+            items.push(...response.items);
+
+            if (response.total > 50) {
+                for (let i = 50; i < (response.total ?? 50); i += 50) {
+                    const response = await spotify.getUserPlaylists(user.id, { limit: 50, offset: i });
+
+                    items.push(...response.items);
+                }
+            }
 
             setPlaylists(items);
         }

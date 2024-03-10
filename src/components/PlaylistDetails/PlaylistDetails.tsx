@@ -8,7 +8,6 @@ const PlaylistDetails = ({ playlist, playlistOwner, playlistTracks }: {
     playlistOwner: SpotifyApi.UserProfileResponse;
     playlistTracks: Track[];
 }) => {
-    console.log({ playlist, playlistOwner, playlistTracks });
     return (
         <div className={styles.playlistDetails}>
             <div className={styles.playlistDetails__left}>
@@ -16,6 +15,8 @@ const PlaylistDetails = ({ playlist, playlistOwner, playlistTracks }: {
                     src={playlist.images[0].url}
                     alt={playlist.name}
                     fill
+                    priority
+                    sizes='100vh'
                     style={{
                         objectFit: 'cover',
                     }}
@@ -34,7 +35,12 @@ const PlaylistDetails = ({ playlist, playlistOwner, playlistTracks }: {
                     </h1>
                 </Link>
 
-                <div className={styles.playlistDetails__right__desc}>{playlist.description}</div>
+                <div
+                    className={styles.playlistDetails__right__desc}
+                    dangerouslySetInnerHTML={{
+                        __html: playlist.description ?? ''
+                    }}
+                />
 
                 <div className={styles.playlistDetails__right__details}>
                     <div className={styles.playlistDetails__right__details__box}>
@@ -45,6 +51,7 @@ const PlaylistDetails = ({ playlist, playlistOwner, playlistTracks }: {
                                     src={playlistOwner.images[0].url}
                                     alt={playlistOwner.display_name ?? playlistOwner.id}
                                     fill
+                                    sizes='100vh'
                                     style={{
                                         objectFit: 'cover',
                                         borderRadius: '0.5rem'

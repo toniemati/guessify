@@ -5,8 +5,10 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Track } from '@/pages/playlist/[id]';
 
-const TracksList = ({ playlistTracks }: {
+const TracksList = ({ playlistTracks, addedByUsers, collaborative }: {
     playlistTracks: Track[];
+    addedByUsers: { [key: string]: SpotifyApi.UserProfileResponse }
+    collaborative: boolean;
 }) => {
     const formatTime = (ms: number): string => {
         let seconds = Math.floor(ms / 1000);
@@ -24,7 +26,12 @@ const TracksList = ({ playlistTracks }: {
     }
 
     return playlistTracks.length ? (
-        <div className={styles.tracksList}>
+        <div
+            className={[
+                styles.tracksList,
+                collaborative ? styles.tracksList__collaborative : null
+            ].join(' ')}
+        >
             <div className={[styles.col, styles.col__header, styles.hide__mobile, styles.col__nr].join(' ')}>
                 #
             </div>
@@ -36,6 +43,12 @@ const TracksList = ({ playlistTracks }: {
             <div className={[styles.col, styles.col__header, styles.hide__mobile].join(' ')}>
                 Album
             </div>
+
+            {collaborative ? (
+                <div className={[styles.col, styles.col__header, styles.hide__mobile].join(' ')}>
+                    Added by
+                </div>
+            ) : null}
 
             <div className={[styles.col, styles.col__header, styles.hide__mobile].join(' ')}>
                 Date added
@@ -113,6 +126,35 @@ const TracksList = ({ playlistTracks }: {
                             {track.track.album.name}
                         </Link>
                     </div>
+
+                    {collaborative ? (
+                        <div className={[styles.col, styles.col__item, styles.hide__mobile].join(' ')}>
+                            <Link
+                                href={track.added_by.external_urls.spotify}
+                                target='_blank'
+                                title={addedByUsers[track.added_by.id]?.display_name ?? track.added_by.id}
+                                className={[
+                                    styles.item__addedBy,
+                                    styles.link].join(' ')}
+                            >
+                                <Image
+                                    src={addedByUsers[track.added_by.id]?.images[0]?.url ?? 'https://www.pngitem.com/pimgs/m/30-307416_profile-icon-png-image-free-download-searchpng-employee.png'}
+                                    alt={addedByUsers[track.added_by.id]?.display_name ?? track.added_by.id}
+                                    width={30}
+                                    height={30}
+                                    loading='lazy'
+                                    style={{
+                                        borderRadius: '50%'
+                                    }}
+                                />
+
+                                <span className={styles.link__user}>
+                                    {addedByUsers[track.added_by.id]?.display_name}
+                                </span>
+                            </Link>
+
+                        </div>
+                    ) : null}
 
                     <div className={[styles.col, styles.col__item, styles.hide__mobile].join(' ')}>
                         {(new Date(track.added_at)).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}

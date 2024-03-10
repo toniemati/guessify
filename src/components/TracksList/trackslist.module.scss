@@ -4,6 +4,10 @@
     grid-template-columns: 30px 4fr 3fr 2fr 2fr;
     gap: 0 20px;
 
+    &__collaborative {
+        grid-template-columns: 30px 4fr 3fr 2fr 2fr 2fr;
+    }
+
     @media (width < $small) {
         grid-template-columns: 1fr;
     }
@@ -64,6 +68,12 @@
         }
     }
 
+    .item__addedBy {
+        display: flex;
+        align-items: center;
+        column-gap: 10px;
+    }
+
     .info__name {
         display: block;
         color: white;
@@ -101,5 +111,12 @@
         overflow: hidden;
         text-overflow: ellipsis;
         max-width: 230px;
+    }
+
+    .link__user {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 200px;
     }
 }

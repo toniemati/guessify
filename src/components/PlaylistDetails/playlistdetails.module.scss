@@ -44,6 +44,15 @@
 
         &__desc {
             color: $color-secondary;
+
+            a {
+                color: white;
+                text-decoration:none;
+
+                &:hover {
+                    text-decoration: underline;
+                }
+            }
         }
 
         &__details {

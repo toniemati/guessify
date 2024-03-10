@@ -13,6 +13,8 @@ const PlaylistCard = ({ playlist }: {
                         src={playlist.images[0]?.url}
                         alt={playlist.name}
                         fill={true}
+                        sizes='100vh'
+                        loading='lazy'
                         style={{
                             objectFit: 'cover',
                             borderRadius: '0.5rem'
@@ -26,7 +28,12 @@ const PlaylistCard = ({ playlist }: {
                     </div>
 
                     {playlist.description ? (
-                        <div className={style.playlistCard__description}>{playlist.description}</div>
+                        <div
+                            className={style.playlistCard__description}
+                            dangerouslySetInnerHTML={{
+                                __html: playlist.description
+                            }}
+                        />
                     ) : null}
 
                     <div className={style.playlistCard__tracks}>
