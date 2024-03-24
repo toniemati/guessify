@@ -1,16 +1,17 @@
 import styles from './playlist.module.scss';
 
 import { useStore } from '@/app/context';
-import Game from '@/components/Game';
-import SelectDifficulty, { Difficulty } from '@/components/SelectDifficulty';
+import Game from '@/components/Game/Game';
+import SelectDifficulty, { Difficulty } from '@/components/SelectDifficulty/SelectDifficulty';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
-import BeforeStart from '@/components/BeforeStart';
+import BeforeStart from '@/components/BeforeStart/BeforeStart';
 import Loading from '@/components/Loading/Loading';
 import SpotifyWebApi from 'spotify-web-api-js';
 import PlaylistDetails from '@/components/PlaylistDetails/PlaylistDetails';
 import Image from 'next/image';
 import TracksList from '@/components/TracksList/TracksList';
+import SelectVolume from '@/components/SelectVolume/SelectVolume';
 
 export type Track = SpotifyApi.PlaylistTrackObject & {
     track: SpotifyApi.TrackObjectFull;
@@ -19,7 +20,7 @@ export type Track = SpotifyApi.PlaylistTrackObject & {
 const Playlist = ({ id }: {
     id: string;
 }) => {
-    const [{ spotify }] = useStore();
+    const [{ spotify, user }] = useStore();
     const router = useRouter();
 
     const [loadingTracks, setLoadingTracks] = useState(false);
@@ -29,15 +30,56 @@ const Playlist = ({ id }: {
     const [playlistTracks, setPlaylistTracks] = useState<Track[]>([]);
     const [addedByUsers, setAddedByUsers] = useState<{ [key: string]: SpotifyApi.UserProfileResponse }>({});
 
-    // const [tracks, setTracks] = useState<SpotifyApi.TrackObjectFull[]>([]);
-    // const [started, setStarted] = useState(true); // TODO do zmiany na false potem
+    const [preparing, setPreparing] = useState(false);
+    const [difficulty, setDifficulty] = useState<Difficulty | null>(null);
+    const [volume, setVolume] = useState<number | null>(null);
 
+    const [beforeStart, setBeforeStart] = useState(false);
+
+    const [started, setStarted] = useState(false);
+
+    const [end, setEnd] = useState(false);
+
+    // TODO cannot play when playlist has less than 10 tracks
     const handleClickStartButton = () => {
         if (loadingTracks) {
             return
         }
 
-        alert('start');
+        setPreparing(true);
+    }
+
+    const handleSelectDifficulty = (difficulty: Difficulty) => {
+        setDifficulty(difficulty);
+    }
+
+    const handleSelectVolume = (volume: number) => {
+        setVolume(volume);
+
+        setPreparing(false);
+
+        setBeforeStart(true);
+        // setStarted(true);
+    }
+
+    const handleEndGame = (roundsLogs: any[]) => {
+        setEnd(true);
+        setStarted(false);
+
+        const log = {
+            user_id: user?.id,
+            playlist_id: playlist?.id,
+            score: 0,
+            rounds: roundsLogs
+        }
+
+        console.log(log);
+    }
+
+    const tryAgain = () => {
+        setEnd(false);
+        setStarted(false);
+        setBeforeStart(true);
     }
 
     useEffect(() => {
@@ -119,53 +161,59 @@ const Playlist = ({ id }: {
         getPlaylistAndTracks(id);
     }, [spotify.getAccessToken()]);
 
-    const [difficulty, setDifficulty] = useState<Difficulty | null>(null);
-
-    const handleSelectDifficulty = (difficulty: Difficulty) => {
-        setDifficulty(difficulty);
-    }
-
-    return playlist && playlistOwner ? (
-        <div className={styles.playlist}>
-            <PlaylistDetails
-                playlist={playlist}
-                playlistOwner={playlistOwner}
-                playlistTracks={playlistTracks}
+    return end ? (
+        <div onClick={tryAgain}>?again?</div>
+    ) : started && difficulty && volume ? (
+        <Game
+            tracks={playlistTracks.map(({ track }) => track)}
+            difficulty={difficulty}
+            volume={volume}
+            onEndGame={handleEndGame}
+        />
+    ) : preparing ? (
+        !difficulty ? (
+            <SelectDifficulty onSelectDifficulty={handleSelectDifficulty} />
+        ) : !volume ? (
+            <SelectVolume
+                onSelectVolume={handleSelectVolume}
+                previewTrack={playlistTracks[Math.floor(Math.random() * playlistTracks.length)]}
             />
+        ) : null
+    ) : playlist && playlistOwner ? (
+        <>
+            {beforeStart ? (
+                <BeforeStart onStart={() => setTimeout(() => setStarted(true), 10)} />
+            ) : null}
 
-            <div className={styles.playButton__box}>
-                <Image
-                    src='/play_button.png'
-                    alt='Play'
-                    width={50}
-                    height={50}
-                    onClick={handleClickStartButton}
-                    className={loadingTracks ? styles.disabled : styles.active}
-                    title={loadingTracks ? 'Loading tracks' : 'Start game'}
+            <div className={styles.playlist}>
+                <PlaylistDetails
+                    playlist={playlist}
+                    playlistOwner={playlistOwner}
+                    playlistTracks={playlistTracks}
+                />
+
+                <div className={styles.playButton__box}>
+                    <Image
+                        src='/play_button.png'
+                        alt='Play'
+                        width={50}
+                        height={50}
+                        onClick={handleClickStartButton}
+                        className={loadingTracks ? styles.disabled : styles.active}
+                        title={loadingTracks ? 'Loading tracks' : 'Start game'}
+                    />
+                </div>
+
+                <TracksList
+                    playlistTracks={playlistTracks}
+                    addedByUsers={addedByUsers}
+                    collaborative={playlist.collaborative}
                 />
             </div>
-
-            <TracksList
-                playlistTracks={playlistTracks}
-                addedByUsers={addedByUsers}
-                collaborative={playlist.collaborative}
-            />
-        </div>
+        </>
     ) : (
         <Loading />
     );
-
-    // return (
-    //     <>
-    //         {!difficulty && tracks.length
-    //             ? <SelectDifficulty onSelectDifficulty={handleSelectDifficulty} />
-    //             : difficulty && tracks.length && !started
-    //                 ? <BeforeStart onStart={() => setStarted(true)} />
-    //                 : difficulty && tracks.length && started
-    //                     ? <Game tracks={tracks} difficulty={difficulty} />
-    //                     : <Loading />}
-    //     </>
-    // )
 }
 
 export const getServerSideProps = (context: any) => {

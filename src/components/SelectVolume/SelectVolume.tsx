@@ -1,9 +1,10 @@
-import styles from '@/styles/components/selectvolume.module.css';
+import { Track } from '@/pages/playlist/[id]';
+import styles from './selectvolume.module.scss';
 import { useEffect, useState } from 'react';
 
 const SelectVolume = ({ previewTrack, onSelectVolume }: {
-    previewTrack: SpotifyApi.TrackObjectFull | null;
-    onSelectVolume: (volume: Number) => void
+    previewTrack: Track | null;
+    onSelectVolume: (volume: number) => void
 }) => {
     const [volume, setVolume] = useState(0.05);
     const [audio, setAudio] = useState(new Audio);
@@ -18,7 +19,7 @@ const SelectVolume = ({ previewTrack, onSelectVolume }: {
         }
 
         audio.volume = volume;
-        audio.src = previewTrack.preview_url;
+        audio.src = previewTrack.track.preview_url;
         audio.play();
 
         audio.onended = () => {

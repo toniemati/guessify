@@ -1,4 +1,4 @@
-import styles from '@/styles/components/beforestart.module.css';
+import styles from './beforestart.module.scss';
 import { useEffect, useState } from 'react';
 
 const BeforeStart = ({ onStart }: {

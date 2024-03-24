@@ -1,4 +1,4 @@
-import styles from '@/styles/components/selectdifficulty.module.css';
+import styles from './selectdifficulty.module.scss';
 
 enum DifficultyKeys {
     EASY = 'EASY',
