@@ -4,13 +4,15 @@ import { useStore } from '@/app/context';
 import { useEffect, useState } from 'react';
 
 import PlaylistCard from './PlaylistCard/PlaylistCard';
+import { ActionType } from '@/app/reducer';
+import Loading from '../Loading/Loading';
 
 const PlaylistsList = () => {
-    const [{ spotify, user }] = useStore();
-    const [playlists, setPlaylists] = useState<SpotifyApi.PlaylistObjectSimplified[]>([]);
+    const [{ spotify, userPlaylists, user }, dispatch] = useStore();
+    const [playlists, setPlaylists] = useState<SpotifyApi.PlaylistObjectSimplified[]>(userPlaylists ?? []);
 
     useEffect(() => {
-        if (!user) {
+        if (!user || userPlaylists.length) {
             return;
         }
 
@@ -22,7 +24,7 @@ const PlaylistsList = () => {
             items.push(...response.items);
 
             if (response.total > 50) {
-                for (let i = 50; i < (response.total ?? 50); i += 50) {
+                for (let i = 51; i < (response.total ?? 50); i += 50) {
                     const response = await spotify.getUserPlaylists(user.id, { limit: 50, offset: i });
 
                     items.push(...response.items);
@@ -30,6 +32,11 @@ const PlaylistsList = () => {
             }
 
             setPlaylists(items);
+
+            dispatch({
+                type: ActionType.SET_USER_PLAYLISTS,
+                payload: items,
+            });
         }
 
         getData();
@@ -37,11 +44,17 @@ const PlaylistsList = () => {
 
     return playlists.length ? (
         <div className={styles.playlistsList}>
-            {playlists.map(playlist => (
-                <PlaylistCard playlist={playlist} key={playlist.id} />
+            {playlists.map((playlist, idx) => (
+                <PlaylistCard
+                    key={playlist.id}
+                    playlist={playlist}
+                    priority={idx < 4}
+                />
             ))}
         </div>
-    ) : null;
+    ) : (
+        <Loading />
+    );
 }
 
 export default PlaylistsList;

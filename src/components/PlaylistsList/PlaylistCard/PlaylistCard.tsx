@@ -2,8 +2,9 @@ import style from './playlistcard.module.scss';
 import Image from 'next/image';
 import Link from 'next/link';
 
-const PlaylistCard = ({ playlist }: {
+const PlaylistCard = ({ playlist, priority }: {
     playlist: SpotifyApi.PlaylistObjectSimplified;
+    priority: boolean;
 }) => {
     return (
         <Link href={`/playlist/${playlist.id}`}>
@@ -14,7 +15,8 @@ const PlaylistCard = ({ playlist }: {
                         alt={playlist.name}
                         fill={true}
                         sizes='100vh'
-                        loading='lazy'
+                        priority={priority}
+                        loading={priority ? 'eager' : 'lazy'}
                         style={{
                             objectFit: 'cover',
                             borderRadius: '0.5rem'

@@ -138,6 +138,7 @@ const TracksList = ({ playlistTracks, addedByUsers, collaborative }: {
                                     styles.link].join(' ')}
                             >
                                 <Image
+                                    // @ts-ignore
                                     src={addedByUsers[track.added_by.id]?.images[0]?.url ?? 'https://www.pngitem.com/pimgs/m/30-307416_profile-icon-png-image-free-download-searchpng-employee.png'}
                                     alt={addedByUsers[track.added_by.id]?.display_name ?? track.added_by.id}
                                     width={30}

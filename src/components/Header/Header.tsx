@@ -69,7 +69,13 @@ const Header = () => {
                     <div className={styles.header__user__menu}>
                         <div className={styles.header__user__menu__item}>Account</div>
 
-                        <div className={styles.header__user__menu__item}>Profile</div>
+                        <Link
+                            href={user.external_urls.spotify}
+                            target='_blank'
+                            className={styles.header__user__menu__item}
+                        >
+                            Profile
+                        </Link>
 
                         <div className={styles.header__user__menu__item}>Settings</div>
 

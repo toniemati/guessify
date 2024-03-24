@@ -62,51 +62,57 @@ const Playlist = ({ id }: {
                 setPlaylistOwner(playlistOwner);
 
                 // * Getting playlist tracks
-                const tracks: Track[] = [];
+                setPlaylistTracks([]);
 
                 setLoadingTracks(true);
 
-                const newAddedByUsers: { [key: string]: SpotifyApi.UserProfileResponse } = {};
+                const numOfRequests = Math.ceil(playlist.tracks.total / playlist.tracks.limit);
 
-                for (let i = 0; i < (playlist.tracks.total ?? 100); i += 100) {
-                    const options = { limit: 100, offset: i }
+                const addedByUserIds: string[] = [];
 
+                let done = 0;
+
+                Array(numOfRequests).fill(0).forEach(async (_, idx) => {
+                    const options = { offset: idx * 100, limit: 100 }
                     const response = await spotify.getPlaylistTracks(id, options);
 
-                    response.items.forEach(async (item) => {
+                    response.items.forEach((item) => {
                         const track = item.track as SpotifyApi.TrackObjectFull;
 
                         if (track && track.preview_url) {
-                            tracks.push(item as Track);
-                            setPlaylistTracks(prev => [...prev, item as Track]);
+                            // @ts-ignore
+                            setPlaylistTracks(prev => [...prev, item as Track].sort((a, b) => new Date(a.added_at) - new Date(b.added_at)));
                         }
                     });
 
                     if (playlist.collaborative) {
-                        const addedByIds = Array.from(new Set(tracks.map(t => t.added_by.id)));
+                        const addedByIds = Array.from(new Set(response.items.map(t => t.added_by.id)));
 
-                        for (let i = 0; i < addedByIds.length; i++) {
-                            const id = addedByIds[i];
-
-                            if (Object.keys(newAddedByUsers).includes(id)) {
-                                continue;
+                        addedByIds.forEach(async (id) => {
+                            if (addedByUserIds.includes(id)) {
+                                return;
                             }
+
+                            addedByUserIds.push(id);
 
                             const user = await spotify.getUser(id);
 
-                            if (user.id) {
-                                newAddedByUsers[id] = user;
-                            }
-                        }
-
-                        setAddedByUsers(newAddedByUsers);
+                            setAddedByUsers(prev => ({
+                                ...prev,
+                                [id]: user
+                            }));
+                        });
                     }
-                }
 
-                setLoadingTracks(false);
-                setPlaylistTracks(tracks);
+                    done++;
+
+                    if (done === numOfRequests) {
+                        setLoadingTracks(false);
+                    }
+                });
             } catch (e) {
                 alert('Coś poszło nie tak, spróbuj ponownie poźniej');
+                router.push('/');
             }
         }
 

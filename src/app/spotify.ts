@@ -1,6 +1,6 @@
 export const authEndpoint = 'https://accounts.spotify.com/authorize';
 
-const redirectUri = 'http://192.168.0.143:3000/auth';
+const redirectUri = 'http://192.168.0.119:3000/auth';
 const clientId = '4057279693194c4687eb3c0117ad4cd5';
 const scopes = [
     'user-read-currently-playing',
