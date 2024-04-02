@@ -83,7 +83,7 @@ const Game = ({ tracks, difficulty, volume, onEndGame }: {
     const handleAudioTimeUpdate = () => {
         if (audioRef.current) {
             if (Math.round(audioRef.current.currentTime) >= difficulty.time / 1000) {
-                // handleCheck(null, true);
+                handleCheck(null, true);
             }
         }
     }
@@ -108,7 +108,9 @@ const Game = ({ tracks, difficulty, volume, onEndGame }: {
                         className={styles.game__list__item}
                         onClick={() => handleCheck(track)}
                     >
-                        {track.name}
+                        <div className={styles.game__list__item__text}>
+                            {track.name}
+                        </div>
                     </div>
                 ))}
             </div>

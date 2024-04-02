@@ -8,7 +8,7 @@
 
     &__link {
         text-decoration: none;
-        background: #1DD05D;
+        background: $spotify-primary;
         color: black;
         font-weight: 600;
         font-size: 20px;
@@ -21,7 +21,7 @@
         transition: all 0.3s ease-in-out;
 
         &:hover {
-            box-shadow: 0 0 10px 10px #1DD05D;
+            box-shadow: 0 0 10px 10px $spotify-primary;
 
         }
     }

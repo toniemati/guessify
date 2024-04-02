@@ -1,4 +1,4 @@
-import styles from '@/styles/layout.module.scss';
+import styles from './layout.module.scss';
 
 import Footer from "../components/Footer/Footer";
 import Header from "../components/Header/Header";

@@ -59,8 +59,7 @@ const Playlist = ({ id }: {
 
         setPreparing(false);
 
-        // setBeforeStart(true);
-        setStarted(true);
+        setBeforeStart(true);
     }
 
     const handleEndGame = (roundsLogs: any[]) => {

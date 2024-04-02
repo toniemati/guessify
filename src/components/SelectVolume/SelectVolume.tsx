@@ -51,7 +51,7 @@ const SelectVolume = ({ previewTrack, onSelectVolume }: {
 
             <div className={styles.selectVolume__volume}>
                 <input
-                    className={styles.selectVolume__input}
+                    className={styles.selectVolume__volume__input}
                     type='range'
                     value={volume}
                     min={0}
@@ -61,7 +61,7 @@ const SelectVolume = ({ previewTrack, onSelectVolume }: {
                 />
 
                 <div
-                    className={styles.selectVolume__button}
+                    className={styles.selectVolume__volume__button}
                     onClick={() => onSelectVolume(volume)}
                 >
                     select

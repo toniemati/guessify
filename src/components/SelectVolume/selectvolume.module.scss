@@ -4,37 +4,37 @@
     flex-flow: column;
     align-items: center;
     row-gap: 2rem;
-}
 
-.selectVolume__text {
-    font-size: 28px;
-    font-weight: 600;
-}
+    &__text {
+        font-size: 28px;
+        font-weight: 600;
+    }
 
-.selectVolume__volume {
-    display: flex;
-    flex-flow: column;
-    row-gap: 1rem;
-}
+    &__volume {
+        display: flex;
+        flex-flow: column;
+        row-gap: 1rem;
 
-.selectVolume__input {
-    cursor: pointer;
-    accent-color: $spotify-primary;
-}
+        &__input {
+            cursor: pointer;
+            accent-color: $spotify-primary;
+        }
 
-.selectVolume__button {
-    min-width: 200px;
-    height: 50px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 25px;
-    background: $spotify-primary;
-    color: black;
-    font-size: 18px;
-    font-weight: 600;
-    border-radius: 10px;
-    cursor: pointer;
-    text-transform: uppercase;
-    user-select: none;
+        &__button {
+            min-width: 200px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            background: $spotify-primary;
+            color: black;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            text-transform: uppercase;
+            user-select: none;
+        }
+    }
 }

@@ -1,4 +1,4 @@
-import styles from '@/styles/index.module.scss';
+import styles from './index.module.scss';
 
 import PlaylistsList from '@/components/PlaylistsList/PlaylistsList';
 import Head from 'next/head';
