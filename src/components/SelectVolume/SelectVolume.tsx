@@ -31,14 +31,25 @@ const SelectVolume = ({ previewTrack, onSelectVolume }: {
         }
     }, [previewTrack]);
 
+    useEffect(() => {
+        const localStorageVolume = localStorage.getItem('volume');
+
+        if (localStorageVolume) {
+            setVolume(+localStorageVolume);
+        }
+    }, []);
+
     return previewTrack ? (
         <div className={styles.selectVolume}>
             <div className={styles.selectVolume__text}>
                 Select volume
             </div>
 
+            <div>
+                {(volume * 100).toFixed(0)}%
+            </div>
+
             <div className={styles.selectVolume__volume}>
-                {volume}
                 <input
                     className={styles.selectVolume__input}
                     type='range'

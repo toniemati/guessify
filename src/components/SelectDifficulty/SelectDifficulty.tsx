@@ -8,17 +8,21 @@ enum DifficultyKeys {
 
 export interface Difficulty {
     time: number;
+    multiplier: number;
 }
 
 const DIFFICULTIES: { [key in DifficultyKeys]: Difficulty } = {
     EASY: {
-        time: 10
+        time: 10000,
+        multiplier: 2
     },
     NORMAL: {
-        time: 7
+        time: 7000,
+        multiplier: 3
     },
     HARD: {
-        time: 4
+        time: 4000,
+        multiplier: 6
     }
 }
 

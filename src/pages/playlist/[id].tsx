@@ -7,7 +7,6 @@ import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import BeforeStart from '@/components/BeforeStart/BeforeStart';
 import Loading from '@/components/Loading/Loading';
-import SpotifyWebApi from 'spotify-web-api-js';
 import PlaylistDetails from '@/components/PlaylistDetails/PlaylistDetails';
 import Image from 'next/image';
 import TracksList from '@/components/TracksList/TracksList';
@@ -25,7 +24,7 @@ const Playlist = ({ id }: {
 
     const [loadingTracks, setLoadingTracks] = useState(false);
 
-    const [playlist, setPlaylist] = useState<SpotifyApi.SinglePlaylistResponse>();
+    const [playlist, setPlaylist] = useState<SpotifyApi.SinglePlaylistResponse>(); 4
     const [playlistOwner, setPlaylistOwner] = useState<SpotifyApi.UserProfileResponse>();
     const [playlistTracks, setPlaylistTracks] = useState<Track[]>([]);
     const [addedByUsers, setAddedByUsers] = useState<{ [key: string]: SpotifyApi.UserProfileResponse }>({});
@@ -54,12 +53,14 @@ const Playlist = ({ id }: {
     }
 
     const handleSelectVolume = (volume: number) => {
+        localStorage.setItem('volume', volume.toString());
+
         setVolume(volume);
 
         setPreparing(false);
 
-        setBeforeStart(true);
-        // setStarted(true);
+        // setBeforeStart(true);
+        setStarted(true);
     }
 
     const handleEndGame = (roundsLogs: any[]) => {
@@ -69,8 +70,10 @@ const Playlist = ({ id }: {
         const log = {
             user_id: user?.id,
             playlist_id: playlist?.id,
-            score: 0,
-            rounds: roundsLogs
+            score: roundsLogs.reduce((prev, curr) => prev + curr.score, 0),
+            rounds: roundsLogs,
+            volume,
+            difficulty
         }
 
         console.log(log);
