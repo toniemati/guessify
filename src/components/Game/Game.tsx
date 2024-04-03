@@ -1,6 +1,6 @@
-import styles from './game.module.scss';
-import { Difficulty } from '../SelectDifficulty/SelectDifficulty';
 import { useEffect, useRef, useState } from 'react';
+import { Difficulty } from '../SelectDifficulty/SelectDifficulty';
+import styles from './game.module.scss';
 
 const MAX_ROUND = 10;
 
@@ -22,6 +22,8 @@ const Game = ({ tracks, difficulty, volume, onEndGame }: {
 
     const audioRef = useRef<HTMLAudioElement>(null);
 
+    const [progress, setProgress] = useState(100);
+
     const handleCheck = (guessTrack: SpotifyApi.TrackObjectFull | null, empty?: boolean) => {
         const endTime = Date.now();
 
@@ -38,7 +40,7 @@ const Game = ({ tracks, difficulty, volume, onEndGame }: {
             time: empty
                 ? difficulty.time
                 : endTime - startTime,
-            score: empty
+            score: !guessed || empty
                 ? 0
                 : (difficulty.time - (endTime - startTime)) * difficulty.multiplier
         }]);
@@ -52,6 +54,7 @@ const Game = ({ tracks, difficulty, volume, onEndGame }: {
 
     const playRound = () => {
         setStartTime(Date.now());
+        setProgress(100);
 
         const thisRoundTracks: SpotifyApi.TrackObjectFull[] = [];
 
@@ -68,9 +71,8 @@ const Game = ({ tracks, difficulty, volume, onEndGame }: {
         const thisRoundTrack = getTrack(thisRoundTracks);
 
         if (audioRef.current) {
-            audioRef.current.currentTime = 0;
             audioRef.current.pause();
-            audioRef.current.volume = volume;
+            audioRef.current.currentTime = 0;
             audioRef.current.src = thisRoundTrack.preview_url;
             audioRef.current.play();
         }
@@ -82,7 +84,11 @@ const Game = ({ tracks, difficulty, volume, onEndGame }: {
 
     const handleAudioTimeUpdate = () => {
         if (audioRef.current) {
-            if (Math.round(audioRef.current.currentTime) >= difficulty.time / 1000) {
+            setProgress(((difficulty.time / 1000) - audioRef.current.currentTime) * 10);
+
+            if (audioRef.current.currentTime >= difficulty.time / 1000) {
+                audioRef.current.pause()
+                setProgress(0);
                 handleCheck(null, true);
             }
         }
@@ -97,11 +103,26 @@ const Game = ({ tracks, difficulty, volume, onEndGame }: {
         }
     }, [round]);
 
+    useEffect(() => {
+        if (!audioRef.current) return;
+
+        audioRef.current.volume = volume;
+    }, [audioRef.current]);
+
     return (
         <div className={styles.game}>
             <div className={styles.game__round}>Round: {round} / {MAX_ROUND}</div>
 
             <div className={styles.game__list}>
+                <div className={styles.game__list__bar}>
+                    <div
+                        className={styles.game__list__bar__color}
+                        style={{
+                            width: `${progress}%`
+                        }}
+                    />
+                </div>
+
                 {roundTracks.map(track => (
                     <div
                         key={track.id}

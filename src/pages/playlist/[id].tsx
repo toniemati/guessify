@@ -1,16 +1,17 @@
 import styles from './playlist.module.scss';
 
 import { useStore } from '@/app/context';
-import Game from '@/components/Game/Game';
-import SelectDifficulty, { Difficulty } from '@/components/SelectDifficulty/SelectDifficulty';
-import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
 import BeforeStart from '@/components/BeforeStart/BeforeStart';
+import Game from '@/components/Game/Game';
 import Loading from '@/components/Loading/Loading';
 import PlaylistDetails from '@/components/PlaylistDetails/PlaylistDetails';
-import Image from 'next/image';
-import TracksList from '@/components/TracksList/TracksList';
+import SelectDifficulty, { Difficulty } from '@/components/SelectDifficulty/SelectDifficulty';
 import SelectVolume from '@/components/SelectVolume/SelectVolume';
+import TracksList from '@/components/TracksList/TracksList';
+import Head from 'next/head';
+import Image from 'next/image';
+import { useRouter } from 'next/router';
+import { useEffect, useState } from 'react';
 
 export type Track = SpotifyApi.PlaylistTrackObject & {
     track: SpotifyApi.TrackObjectFull;
@@ -39,9 +40,8 @@ const Playlist = ({ id }: {
 
     const [end, setEnd] = useState(false);
 
-    // TODO cannot play when playlist has less than 10 tracks
     const handleClickStartButton = () => {
-        if (loadingTracks) {
+        if (loadingTracks || playlistTracks.length < 40) {
             return
         }
 
@@ -84,6 +84,20 @@ const Playlist = ({ id }: {
         setBeforeStart(true);
     }
 
+    const sortPlaylistTracksBy = (key: string, sort: 'asc' | 'desc' = 'asc') => {
+        setPlaylistTracks(prev => prev.sort((a, b) => {
+            const newA = sort === 'asc' ? a : b;
+            const newB = sort === 'asc' ? b : a;
+
+            if (key === 'added_at') {
+                // @ts-ignore
+                return new Date(newA.added_at) - new Date(newB.added_at)
+            }
+
+            return 0;
+        }))
+    }
+
     useEffect(() => {
         if (!spotify.getAccessToken()) {
             return;
@@ -116,44 +130,46 @@ const Playlist = ({ id }: {
 
                 let done = 0;
 
-                Array(numOfRequests).fill(0).forEach(async (_, idx) => {
-                    const options = { offset: idx * 100, limit: 100 }
-                    const response = await spotify.getPlaylistTracks(id, options);
+                Array(numOfRequests)
+                    .fill(0)
+                    .forEach(async (_, idx) => {
+                        const options = { offset: idx * 100, limit: 100 }
+                        const response = await spotify.getPlaylistTracks(id, options);
 
-                    response.items.forEach((item) => {
-                        const track = item.track as SpotifyApi.TrackObjectFull;
+                        response.items.forEach((item) => {
+                            const track = item.track as SpotifyApi.TrackObjectFull;
 
-                        if (track && track.preview_url) {
-                            // @ts-ignore
-                            setPlaylistTracks(prev => [...prev, item as Track].sort((a, b) => new Date(a.added_at) - new Date(b.added_at)));
+                            if (track && track.preview_url) {
+                                setPlaylistTracks(prev => [...prev, item as Track]);
+                                sortPlaylistTracksBy('added_at');
+                            }
+                        });
+
+                        if (playlist.collaborative) {
+                            const addedByIds = Array.from(new Set(response.items.map(t => t.added_by.id)));
+
+                            addedByIds.forEach(async (id) => {
+                                if (addedByUserIds.includes(id)) {
+                                    return;
+                                }
+
+                                addedByUserIds.push(id);
+
+                                const user = await spotify.getUser(id);
+
+                                setAddedByUsers(prev => ({
+                                    ...prev,
+                                    [id]: user
+                                }));
+                            });
+                        }
+
+                        done++;
+
+                        if (done === numOfRequests) {
+                            setLoadingTracks(false);
                         }
                     });
-
-                    if (playlist.collaborative) {
-                        const addedByIds = Array.from(new Set(response.items.map(t => t.added_by.id)));
-
-                        addedByIds.forEach(async (id) => {
-                            if (addedByUserIds.includes(id)) {
-                                return;
-                            }
-
-                            addedByUserIds.push(id);
-
-                            const user = await spotify.getUser(id);
-
-                            setAddedByUsers(prev => ({
-                                ...prev,
-                                [id]: user
-                            }));
-                        });
-                    }
-
-                    done++;
-
-                    if (done === numOfRequests) {
-                        setLoadingTracks(false);
-                    }
-                });
             } catch (e) {
                 alert('Coś poszło nie tak, spróbuj ponownie poźniej');
                 router.push('/');
@@ -163,59 +179,77 @@ const Playlist = ({ id }: {
         getPlaylistAndTracks(id);
     }, [spotify.getAccessToken()]);
 
-    return end ? (
-        <div onClick={tryAgain}>?again?</div>
-    ) : started && difficulty && volume ? (
-        <Game
-            tracks={playlistTracks.map(({ track }) => track)}
-            difficulty={difficulty}
-            volume={volume}
-            onEndGame={handleEndGame}
-        />
-    ) : preparing ? (
-        !difficulty ? (
-            <SelectDifficulty onSelectDifficulty={handleSelectDifficulty} />
-        ) : !volume ? (
-            <SelectVolume
-                onSelectVolume={handleSelectVolume}
-                previewTrack={playlistTracks[Math.floor(Math.random() * playlistTracks.length)]}
-            />
-        ) : null
-    ) : playlist && playlistOwner ? (
+    return (
         <>
-            {beforeStart ? (
-                <BeforeStart onStart={() => setTimeout(() => setStarted(true), 10)} />
-            ) : null}
+            <Head>
+                <title>{playlist?.name ?? id}</title>
+            </Head>
 
-            <div className={styles.playlist}>
-                <PlaylistDetails
-                    playlist={playlist}
-                    playlistOwner={playlistOwner}
-                    playlistTracks={playlistTracks}
+            {end ? (
+                <div onClick={tryAgain}>?again?</div>
+            ) : started && difficulty && volume ? (
+                <Game
+                    tracks={playlistTracks.map(({ track }) => track)}
+                    difficulty={difficulty}
+                    volume={volume}
+                    onEndGame={handleEndGame}
                 />
-
-                <div className={styles.playButton__box}>
-                    <Image
-                        src='/play_button.png'
-                        alt='Play'
-                        width={50}
-                        height={50}
-                        onClick={handleClickStartButton}
-                        className={loadingTracks ? styles.disabled : styles.active}
-                        title={loadingTracks ? 'Loading tracks' : 'Start game'}
+            ) : preparing ? (
+                !difficulty ? (
+                    <SelectDifficulty onSelectDifficulty={handleSelectDifficulty} />
+                ) : !volume ? (
+                    <SelectVolume
+                        onSelectVolume={handleSelectVolume}
+                        previewTrack={playlistTracks[Math.floor(Math.random() * playlistTracks.length)]}
                     />
-                </div>
+                ) : null
+            ) : playlist && playlistOwner ? (
+                <>
+                    {beforeStart ? (
+                        <BeforeStart onStart={() => setTimeout(() => setStarted(true), 10)} />
+                    ) : null}
 
-                <TracksList
-                    playlistTracks={playlistTracks}
-                    addedByUsers={addedByUsers}
-                    collaborative={playlist.collaborative}
-                />
-            </div>
+                    <div className={styles.playlist}>
+                        <PlaylistDetails
+                            playlist={playlist}
+                            playlistOwner={playlistOwner}
+                            playlistTracks={playlistTracks}
+                        />
+
+                        <div className={styles.playButton__box}>
+                            <Image
+                                src='/play_button.png'
+                                alt='Play game button'
+                                width={50}
+                                height={50}
+                                onClick={handleClickStartButton}
+                                className={loadingTracks || playlistTracks.length < 40 ? styles.disabled : styles.active}
+                                title={loadingTracks
+                                    ? 'Loading tracks'
+                                    : playlistTracks.length < 40
+                                        ? 'Not enough tracks in playlist'
+                                        : 'Start game'}
+                            />
+
+                            {!loadingTracks && playlistTracks.length < 40 ? (
+                                <div className={styles.playButton__box__error}>
+                                    Playlist should have at least 40 tracks
+                                </div>
+                            ) : null}
+                        </div>
+
+                        <TracksList
+                            playlistTracks={playlistTracks}
+                            addedByUsers={addedByUsers}
+                            collaborative={playlist.collaborative}
+                        />
+                    </div>
+                </>
+            ) : (
+                <Loading />
+            )}
         </>
-    ) : (
-        <Loading />
-    );
+    )
 }
 
 export const getServerSideProps = (context: any) => {

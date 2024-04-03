@@ -3,7 +3,21 @@
 }
 
 .playButton__box {
+    display: flex;
+    align-items: center;
+    column-gap: 20px;
     padding: 0 20px;
+
+    @media (width >= $small) {
+        padding: 0 2em;
+    }
+
+    &__error {
+        font-size: 16px;
+        font-weight: 500;
+        font-style: italic;
+        color: #c70000;
+    }
 }
 
 .disabled {

@@ -1,14 +1,21 @@
+import Head from 'next/head';
 import styles from './stats.module.scss';
 
 const Stats = () => {
     return (
-        <div className={styles.stats}>
-            <h1 className={styles.stats__header}>Stats</h1>
+        <>
+            <Head>
+                <title>Stats</title>
+            </Head>
 
-            <div className={styles.stats__content}>
-                stats content
+            <div className={styles.stats}>
+                <h1 className={styles.stats__header}>Stats</h1>
+
+                <div className={styles.stats__content}>
+                    stats content
+                </div>
             </div>
-        </div>
+        </>
     )
 }
 

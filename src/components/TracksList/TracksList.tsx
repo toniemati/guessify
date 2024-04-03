@@ -1,9 +1,9 @@
-import { Fragment } from 'react';
-import styles from './trackslist.module.scss';
-import Loading from '../Loading/Loading';
-import Link from 'next/link';
-import Image from 'next/image';
 import { Track } from '@/pages/playlist/[id]';
+import Image from 'next/image';
+import Link from 'next/link';
+import { Fragment } from 'react';
+import Loading from '../Loading/Loading';
+import styles from './trackslist.module.scss';
 
 const TracksList = ({ playlistTracks, addedByUsers, collaborative }: {
     playlistTracks: Track[];
@@ -158,7 +158,10 @@ const TracksList = ({ playlistTracks, addedByUsers, collaborative }: {
                     ) : null}
 
                     <div className={[styles.col, styles.col__item, styles.hide__mobile].join(' ')}>
-                        {(new Date(track.added_at)).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+                        <div style={{ minWidth: 100 }}>
+
+                            {(new Date(track.added_at)).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+                        </div>
                     </div>
 
                     <div className={[styles.col, styles.col__item, styles.hide__mobile].join(' ')}>
