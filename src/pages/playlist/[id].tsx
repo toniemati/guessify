@@ -87,8 +87,19 @@ const Playlist = ({ id }: {
         setGameDetails(gameDetails);
     }
 
+    const back = () => {
+        setEnd(false);
+        setGameDetails(undefined);
+        setStarted(false);
+        setDifficulty(null);
+        setVolume(null);
+        setPreparing(false);
+        setBeforeStart(false);
+    }
+
     const tryAgain = () => {
         setEnd(false);
+        setGameDetails(undefined);
         setStarted(false);
         setBeforeStart(true);
     }
@@ -105,6 +116,13 @@ const Playlist = ({ id }: {
 
             return 0;
         }))
+    }
+
+    const scrollToTop = () => {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth',
+        });
     }
 
     useEffect(() => {
@@ -197,6 +215,7 @@ const Playlist = ({ id }: {
             {end && gameDetails ? (
                 <Summary
                     gameDetails={gameDetails}
+                    back={back}
                     tryAgain={tryAgain}
                 />
             ) : started && difficulty && typeof volume === 'number' ? (
@@ -220,6 +239,13 @@ const Playlist = ({ id }: {
                     {beforeStart ? (
                         <BeforeStart onStart={() => setTimeout(() => setStarted(true), 10)} />
                     ) : null}
+
+                    <div
+                        className={styles.scrollToTop}
+                        onClick={scrollToTop}
+                    >
+                        🔝
+                    </div>
 
                     <div className={styles.playlist}>
                         <PlaylistDetails

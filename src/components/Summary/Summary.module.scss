@@ -1,13 +1,27 @@
 .summary {
-    padding: 3rem 0;
+    padding: 1rem 2rem;
     display: flex;
     flex-flow: column;
-    align-items: center;
-    row-gap: 2rem;
+    row-gap: 1rem;
+
+    @media (width >=$medium) {
+        max-width: 400px;
+        margin: 3rem auto;
+        padding: 2rem;
+        border-radius: 0.5rem;
+        box-shadow: 0 0 10px 1px #888;
+    }
+
+    &__header {
+        @include header;
+    }
 
     &__score {
         font-size: 24px;
         font-weight: 500;
+        display: flex;
+        align-items: center;
+        column-gap: 5px;
 
         .summary__value {
             color: $spotify-primary;
@@ -19,12 +33,40 @@
     &__row {
         font-size: 20px;
         font-weight: 500;
+        display: flex;
+        align-items: center;
+        column-gap: 5px;
 
-        &__value {
+        .summary__value {
             color: $spotify-primary;
             font-size: 24px;
             font-weight: 500;
         }
     }
 
+    &__buttons {
+        display: flex;
+        justify-content: space-between;
+    }
+
+    &__button {
+        border: none;
+        outline: none;
+        width: fit-content;
+        // margin: 0 auto;
+        background: $spotify-primary;
+        color: black;
+        font-size: 20px;
+        font-weight: 600;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+        opacity: 0.75;
+
+        &:hover {
+            transform: rotateZ(-5deg);
+            opacity: 1;
+        }
+    }
 }

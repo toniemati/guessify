@@ -1,3 +1,17 @@
+.scrollToTop {
+    position: fixed;
+    bottom: 50px;
+    right: 50px;
+    font-size: 28px;
+    cursor: pointer;
+    user-select: none;
+
+    @media (width < $medium) {
+        bottom: 10px;
+        right: 10px;
+    }
+}
+
 .playlist {
     display: block;
 }
@@ -8,7 +22,7 @@
     column-gap: 20px;
     padding: 0 20px;
 
-    @media (width >= $small) {
+    @media (width >=$small) {
         padding: 0 2em;
     }
 

@@ -10,18 +10,22 @@ export type GameDetails = {
     difficulty: Difficulty | null
 }
 
-const Summary = ({ gameDetails, tryAgain }: {
+const Summary = ({ gameDetails, back, tryAgain }: {
     gameDetails: GameDetails;
+    back: () => void;
     tryAgain: () => void;
 }) => {
-    const quickest = (gameDetails.rounds.reduce((prev, curr) => curr.time < prev ? curr.time : prev, Infinity) / 1000).toPrecision(3);
-    const slowest = (gameDetails.rounds.reduce((prev, curr) => curr.time > prev ? curr.time : prev, 0) / 1000).toPrecision(3);
+    const quickest = (gameDetails.rounds.reduce((prev, curr) => curr.guessed && curr.time < prev ? curr.time : prev, Infinity) / 1000).toFixed(2);
+    const slowest = (gameDetails.rounds.reduce((prev, curr) => curr.guessed && curr.time > prev ? curr.time : prev, 0) / 1000).toFixed(2);
 
     return (
         <div className={styles.summary}>
+            <h1 className={styles.summary__header}>
+                Game details
+            </h1>
+
             <div className={styles.summary__score}>
                 Score:
-                &nbsp;
                 <span className={styles.summary__value}>
                     {gameDetails.score}
                 </span>
@@ -29,7 +33,6 @@ const Summary = ({ gameDetails, tryAgain }: {
 
             <div className={styles.summary__row}>
                 Correctly guessed:
-                &nbsp;
                 <span className={styles.summary__value}>
                     {gameDetails.rounds.reduce((prev, curr) => prev + (curr.guessed ? 1 : 0), 0)}/10
                 </span>
@@ -37,7 +40,6 @@ const Summary = ({ gameDetails, tryAgain }: {
 
             <div className={styles.summary__row}>
                 Quickest correct guess in:
-                &nbsp;
                 <span className={styles.summary__value}>
                     {quickest}s
                 </span>
@@ -45,7 +47,6 @@ const Summary = ({ gameDetails, tryAgain }: {
 
             <div className={styles.summary__row}>
                 Slowest correct guess in:
-                &nbsp;
                 <span className={styles.summary__value}>
                     {slowest}s
                 </span>
@@ -53,10 +54,25 @@ const Summary = ({ gameDetails, tryAgain }: {
 
             <div className={styles.summary__row}>
                 Difficulty:
-                &nbsp;
                 <span className={styles.summary__value} style={{ textTransform: 'uppercase' }}>
                     {gameDetails.difficulty?.label}
                 </span>
+            </div>
+
+            <div className={styles.summary__buttons}>
+                <button
+                    className={styles.summary__button}
+                    onClick={back}
+                >
+                    Back
+                </button>
+
+                <button
+                    className={styles.summary__button}
+                    onClick={tryAgain}
+                >
+                    Again
+                </button>
             </div>
         </div>
     )
