@@ -7,6 +7,7 @@ import Loading from '@/components/Loading/Loading';
 import PlaylistDetails from '@/components/PlaylistDetails/PlaylistDetails';
 import SelectDifficulty, { Difficulty } from '@/components/SelectDifficulty/SelectDifficulty';
 import SelectVolume from '@/components/SelectVolume/SelectVolume';
+import Summary, { GameDetails } from '@/components/Summary/Summary';
 import TracksList from '@/components/TracksList/TracksList';
 import Head from 'next/head';
 import Image from 'next/image';
@@ -40,6 +41,8 @@ const Playlist = ({ id }: {
 
     const [end, setEnd] = useState(false);
 
+    const [gameDetails, setGameDetails] = useState<GameDetails>()
+
     const handleClickStartButton = () => {
         if (loadingTracks || playlistTracks.length < 40) {
             return
@@ -53,6 +56,10 @@ const Playlist = ({ id }: {
     }
 
     const handleSelectVolume = (volume: number) => {
+        if (volume <= 0) {
+            return alert('H0W Y0U G0NN4 GU355 WITH0UT H34R¡NG 4 TR4CK?');
+        }
+
         localStorage.setItem('volume', volume.toString());
 
         setVolume(volume);
@@ -66,7 +73,7 @@ const Playlist = ({ id }: {
         setEnd(true);
         setStarted(false);
 
-        const log = {
+        const gameDetails = {
             user_id: user?.id,
             playlist_id: playlist?.id,
             score: roundsLogs.reduce((prev, curr) => prev + curr.score, 0),
@@ -75,7 +82,9 @@ const Playlist = ({ id }: {
             difficulty
         }
 
-        console.log(log);
+        console.log({ gameDetails });
+
+        setGameDetails(gameDetails);
     }
 
     const tryAgain = () => {
@@ -185,9 +194,12 @@ const Playlist = ({ id }: {
                 <title>{playlist?.name ?? id}</title>
             </Head>
 
-            {end ? (
-                <div onClick={tryAgain}>?again?</div>
-            ) : started && difficulty && volume ? (
+            {end && gameDetails ? (
+                <Summary
+                    gameDetails={gameDetails}
+                    tryAgain={tryAgain}
+                />
+            ) : started && difficulty && typeof volume === 'number' ? (
                 <Game
                     tracks={playlistTracks.map(({ track }) => track)}
                     difficulty={difficulty}

@@ -1,0 +1,30 @@
+.summary {
+    padding: 3rem 0;
+    display: flex;
+    flex-flow: column;
+    align-items: center;
+    row-gap: 2rem;
+
+    &__score {
+        font-size: 24px;
+        font-weight: 500;
+
+        .summary__value {
+            color: $spotify-primary;
+            font-size: 28px;
+            font-weight: 500;
+        }
+    }
+
+    &__row {
+        font-size: 20px;
+        font-weight: 500;
+
+        &__value {
+            color: $spotify-primary;
+            font-size: 24px;
+            font-weight: 500;
+        }
+    }
+
+}
