@@ -3,10 +3,6 @@ import styles from './index.module.scss';
 import PlaylistsList from '@/components/PlaylistsList/PlaylistsList';
 import Head from 'next/head';
 
-export const metadata = {
-    title: 'test'
-}
-
 const Index = () => {
     return (
         <>

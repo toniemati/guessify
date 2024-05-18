@@ -1,0 +1,25 @@
+.difficultySwitcher {
+    display: flex;
+    column-gap: 2rem;
+    text-transform: uppercase;
+
+    @mixin item {
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.2s ease-in-out;
+
+        &:hover {
+            filter: brightness(75%);
+        }
+    }
+
+    &__item {
+        @include item;
+
+        &__active {
+            @include item;
+            color: $spotify-primary;
+        }
+    }
+
+}

@@ -1,0 +1,51 @@
+.statsList {
+    display: flex;
+    overflow: auto;
+    padding-bottom: 1rem;
+    scrollbar-width: thin;
+
+    &__item {
+        display: flex;
+        flex-direction: column;
+        row-gap: 5px;
+        border-right: 1px dashed #333;
+        white-space: nowrap;
+        padding: 0 2rem;
+
+        &:first-child {
+            padding-left: 0;
+        }
+
+        &:last-child {
+            padding-right: 0;
+        }
+
+        &:last-child {
+            border-right: none;
+        }
+
+        &__user {
+            display: flex;
+            column-gap: 10px;
+            align-items: center;
+
+            a {
+                color: #fff;
+                text-decoration: none;
+                font-weight: 500;
+                transition: color 0.2s ease-in-out;
+
+                &:hover {
+                    color: $spotify-primary;
+                    text-decoration: underline;
+                }
+            }
+        }
+
+        &__value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: $spotify-primary;
+        }
+    }
+}

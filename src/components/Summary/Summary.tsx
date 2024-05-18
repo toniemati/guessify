@@ -2,12 +2,20 @@ import { Difficulty } from "../SelectDifficulty/SelectDifficulty";
 import styles from './Summary.module.scss';
 
 export type GameDetails = {
-    user_id?: string;
-    playlist_id?: string;
+    user_id: string;
+    playlist_id: string;
     score: any
-    rounds: any[],
+    rounds: RoundStatsType[],
     volume: number | null,
     difficulty: Difficulty | null
+}
+
+export type RoundStatsType = {
+    guess_from_tracks: string[];
+    correct_track: string;
+    guessed: boolean;
+    time: number;
+    score: number;
 }
 
 const Summary = ({ gameDetails, back, tryAgain }: {

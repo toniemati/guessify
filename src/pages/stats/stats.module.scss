@@ -14,5 +14,11 @@
 
     &__content {
         display: block;
+
+        &__list {
+            display:flex;
+            flex-direction: column;
+            row-gap: 3rem;
+        }
     }
 }

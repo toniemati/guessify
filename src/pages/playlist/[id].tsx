@@ -1,3 +1,4 @@
+import { addToCollection } from '@/app/firebase';
 import styles from './playlist.module.scss';
 
 import { useStore } from '@/app/context';
@@ -7,7 +8,7 @@ import Loading from '@/components/Loading/Loading';
 import PlaylistDetails from '@/components/PlaylistDetails/PlaylistDetails';
 import SelectDifficulty, { Difficulty } from '@/components/SelectDifficulty/SelectDifficulty';
 import SelectVolume from '@/components/SelectVolume/SelectVolume';
-import Summary, { GameDetails } from '@/components/Summary/Summary';
+import Summary, { GameDetails, RoundStatsType } from '@/components/Summary/Summary';
 import TracksList from '@/components/TracksList/TracksList';
 import Head from 'next/head';
 import Image from 'next/image';
@@ -69,20 +70,20 @@ const Playlist = ({ id }: {
         setBeforeStart(true);
     }
 
-    const handleEndGame = (roundsLogs: any[]) => {
+    const handleEndGame = async (roundsLogs: RoundStatsType[]) => {
         setEnd(true);
         setStarted(false);
 
         const gameDetails = {
-            user_id: user?.id,
-            playlist_id: playlist?.id,
+            user_id: user?.id ?? '',
+            playlist_id: playlist?.id ?? '',
             score: roundsLogs.reduce((prev, curr) => prev + curr.score, 0),
             rounds: roundsLogs,
             volume,
             difficulty
         }
 
-        console.log({ gameDetails });
+        await addToCollection('stats', gameDetails);
 
         setGameDetails(gameDetails);
     }

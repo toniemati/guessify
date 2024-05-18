@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Difficulty } from '../SelectDifficulty/SelectDifficulty';
 import styles from './game.module.scss';
+import { RoundStatsType } from '../Summary/Summary';
 
 const MAX_ROUND = 10;
 
@@ -18,7 +19,7 @@ const Game = ({ tracks, difficulty, volume, onEndGame }: {
     const [roundTrack, setRoundTrack] = useState<SpotifyApi.TrackObjectFull | null>(null);
 
     const [startTime, setStartTime] = useState(Date.now());
-    const [logs, setLogs] = useState<any[]>([]);
+    const [logs, setLogs] = useState<RoundStatsType[]>([]);
 
     const audioRef = useRef<HTMLAudioElement>(null);
 
@@ -43,7 +44,7 @@ const Game = ({ tracks, difficulty, volume, onEndGame }: {
             score: !guessed || empty
                 ? 0
                 : (difficulty.time - (endTime - startTime)) * difficulty.multiplier
-        }]);
+        } as RoundStatsType]);
 
         setRound(prev => prev + 1);
     }
