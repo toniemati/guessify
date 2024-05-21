@@ -40,8 +40,6 @@ const Playlist = ({ id }: {
 
     const [started, setStarted] = useState(false);
 
-    const [end, setEnd] = useState(false);
-
     const [gameDetails, setGameDetails] = useState<GameDetails>()
 
     const handleClickStartButton = () => {
@@ -71,7 +69,7 @@ const Playlist = ({ id }: {
     }
 
     const handleEndGame = async (roundsLogs: RoundStatsType[]) => {
-        setEnd(true);
+        setPreparing(false);
         setStarted(false);
 
         const gameDetails = {
@@ -83,13 +81,12 @@ const Playlist = ({ id }: {
             difficulty
         }
 
-        await addToCollection('stats', gameDetails);
-
         setGameDetails(gameDetails);
+
+        await addToCollection('stats', gameDetails);
     }
 
     const back = () => {
-        setEnd(false);
         setGameDetails(undefined);
         setStarted(false);
         setDifficulty(null);
@@ -99,7 +96,6 @@ const Playlist = ({ id }: {
     }
 
     const tryAgain = () => {
-        setEnd(false);
         setGameDetails(undefined);
         setStarted(false);
         setBeforeStart(true);
@@ -213,7 +209,7 @@ const Playlist = ({ id }: {
                 <title>{playlist?.name ?? id}</title>
             </Head>
 
-            {end && gameDetails ? (
+            {gameDetails ? (
                 <Summary
                     gameDetails={gameDetails}
                     back={back}
@@ -238,7 +234,12 @@ const Playlist = ({ id }: {
             ) : playlist && playlistOwner ? (
                 <>
                     {beforeStart ? (
-                        <BeforeStart onStart={() => setTimeout(() => setStarted(true), 10)} />
+                        <BeforeStart
+                            onStart={() => {
+                                setStarted(true);
+                                setBeforeStart(false);
+                            }}
+                        />
                     ) : null}
 
                     <div
