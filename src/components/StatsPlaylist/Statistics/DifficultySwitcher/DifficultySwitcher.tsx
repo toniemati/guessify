@@ -6,9 +6,15 @@ const DifficultySwitcher = ({ difficulties, currentDifficulty, setCurrentDifficu
     currentDifficulty: string;
     setCurrentDifficulty: Dispatch<SetStateAction<string>>;
 }) => {
+    const diffs = []
+
+    difficulties.includes('easy') && diffs.push('easy')
+    difficulties.includes('normal') && diffs.push('normal')
+    difficulties.includes('hard') && diffs.push('hard')
+
     return (
         <div className={styles.difficultySwitcher}>
-            {difficulties.map(key => (
+            {diffs.map(key => (
                 <div
                     key={key}
                     onClick={() => setCurrentDifficulty(key)}
