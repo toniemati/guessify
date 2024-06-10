@@ -1,5 +1,6 @@
 import Head from 'next/head';
 import styles from './about.module.scss';
+import Contact from '@/components/Contact/Contact';
 
 const About = () => {
     return (
@@ -12,7 +13,7 @@ const About = () => {
                 <h1 className={styles.about__header}>About us</h1>
 
                 <div className={styles.about__content}>
-                    about content
+                    <Contact />
                 </div>
             </div>
         </>

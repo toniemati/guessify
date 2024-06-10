@@ -22,7 +22,7 @@ export const reducer = (state: StateInterface, { type, payload }: {
     type: ActionType;
     payload: any;
 }) => {
-    console.log(`🥓 ${type}:`, payload);
+    // console.log(`🥓 ${type}:`, payload);
 
     switch (type) {
         case ActionType.SET_USER:
