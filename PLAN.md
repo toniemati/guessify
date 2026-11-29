@@ -4,7 +4,7 @@
 
 ## ▶ Start następnej sesji (stan na 2026-11-29 wieczór)
 
-**Stan:** cała przeróbka zrobiona lokalnie, `tsc` + `eslint` przechodzą, **nic nie jest zacommitowane** (duży diff na `master`). Baza i Vercel jeszcze niepodłączone.
+**Stan:** cała przeróbka zrobiona lokalnie, `tsc` + `eslint` przechodzą, zacommitowane na branchu `guessify-rewrite` (4165321, wypchnięte; nie zmergowane do `master`). Baza i Vercel jeszcze niepodłączone.
 
 **Najpierw (Ty):**
 1. `npm run dev` → otwórz **http://127.0.0.1:3000** (nie `localhost`).
@@ -90,9 +90,9 @@ Data w tabeli dla Top tracks, nieobsłużony błąd sieci przy refreshu, restart
 - [x] Code review high z poprawkami
 
 ### Do zrobienia
-- [ ] Testy na żywo (kroki 1–5 z „Start następnej sesji”)
+- [x] Testy na żywo + widok telefonu (2026-11-29)
 - [ ] Podmienić placeholdery na stronie About na docelowe teksty
-- [ ] Commit (branch, przejrzeć diff); `AGENTS.md` (wygenerowany przez Next 16) – zdecydować czy commitować
+- [x] Commit na branchu `guessify-rewrite` + push (2026-11-29)
 - [x] Repo (`toniemati/guessify`), remote i `package.json` przemianowane na guessify
 - [ ] Mobile: rozważyć tryb Spotify Connect (gra steruje aplikacją Spotify na telefonie)
 - [ ] Vercel: `npm i -g vercel`, `vercel login`, `vercel link`, `vercel integration add neon`, `vercel env pull`, `npm run db:migrate`, `APP_URL`, deploy
