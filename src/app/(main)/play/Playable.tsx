@@ -6,13 +6,15 @@ import { toGameTrack, type PlayableTrack } from '@/lib/types';
 import styles from './[id]/playlist.module.scss';
 
 /** Setup panel + insights + (collapsed) track list, shared by every game source page. */
-export default function Playable({ sourceId, name, tracks, me, addedByUsers, collaborative }: {
+export default function Playable({ sourceId, name, tracks, me, addedByUsers, collaborative, split, blockedReason }: {
     sourceId: string;
     name: string;
     tracks: PlayableTrack[];
     me: SpotifyApi.CurrentUsersProfileResponse;
     addedByUsers: Record<string, AddedByUser>;
     collaborative: boolean;
+    split?: boolean;
+    blockedReason?: string | null;
 }) {
     // `product` is missing only if the token lacks user-read-private; don't block in that case.
     const premium = me.product === undefined || me.product === 'premium';
@@ -20,7 +22,7 @@ export default function Playable({ sourceId, name, tracks, me, addedByUsers, col
 
     return (
         <>
-            <GameLauncher sourceId={sourceId} sourceName={name} tracks={tracks.map(toGameTrack)} premium={premium} />
+            <GameLauncher sourceId={sourceId} sourceName={name} tracks={tracks.map(toGameTrack)} premium={premium} split={split} blockedReason={blockedReason} />
 
             <div className={styles.panels}>
                 {tracks.length ? (

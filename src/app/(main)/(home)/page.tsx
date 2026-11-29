@@ -1,11 +1,23 @@
-import CatalogSearch from '@/components/CatalogSearch/CatalogSearch';
+import CatalogSearch, { type MixItem } from '@/components/CatalogSearch/CatalogSearch';
 import PlaylistGrid, { type LibraryCardData } from '@/components/PlaylistsList/PlaylistGrid';
-import { getLikedTotal, getMe, getMyPlaylists } from '@/lib/spotify';
-import { LIKED_ID, plainText, RECENT_ID, TOP_ID } from '@/lib/types';
+import { getLikedTotal, getMe, getMixSources, getMyPlaylists } from '@/lib/spotify';
+import { LIKED_ID, parseMixParam, plainText, RECENT_ID, TOP_ID } from '@/lib/types';
 import styles from '../page.module.scss';
 
-export default async function Home() {
-    const [playlists, liked, me] = await Promise.all([getMyPlaylists(), getLikedTotal(), getMe()]);
+/** "Add more" on a mix page links to /?mix=artist-a,artist-b: load that mix into the draft. */
+async function loadMix(raw: string | undefined): Promise<MixItem[] | null> {
+    const m = parseMixParam(raw);
+    const sources = m ? await getMixSources(m.kind, m.ids).catch(() => null) : null;
+    return m && sources ? sources.map((s) => ({ kind: m.kind, id: s.id, name: s.name, image: s.image })) : null;
+}
+
+export default async function Home({ searchParams }: { searchParams: Promise<{ mix?: string }> }) {
+    const [playlists, liked, me, initialMix] = await Promise.all([
+        getMyPlaylists(),
+        getLikedTotal(),
+        getMe(),
+        searchParams.then((p) => loadMix(p.mix)),
+    ]);
 
     // Only send what the cards need to the client island.
     const cards = playlists
@@ -55,7 +67,7 @@ export default async function Home() {
                     <h1 className={styles.index__header}>What are we guessing today?</h1>
                     <p className={styles.index__sub}>Search any artist or album, or pick from your library and playlists, then name each song from a few seconds of audio.</p>
                 </div>
-                <CatalogSearch />
+                <CatalogSearch initialMix={initialMix} />
             </div>
 
             {noPremium ? (

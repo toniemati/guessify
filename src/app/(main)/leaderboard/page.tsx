@@ -1,9 +1,9 @@
 import StatsPlaylist, { type StatsUser } from '@/components/StatsPlaylist/StatsPlaylist';
 import { sql } from '@/lib/db';
 import { env } from '@/lib/env';
-import { getAlbum, getArtist, getPlaylist, getUser } from '@/lib/spotify';
+import { getAlbum, getArtist, getMixSources, getPlaylist, getUser } from '@/lib/spotify';
 import type { LibraryKind } from '@/components/LikedCover/LikedCover';
-import { ARTIST_MODES, catalogHref, DIFFICULTIES, LIBRARY_SOURCES, parseCatalogSourceId, type DifficultyKey, type GameDetails, type RoundStats } from '@/lib/types';
+import { ARTIST_MODES, catalogHref, mixHref, parseMixSourceId, DIFFICULTIES, LIBRARY_SOURCES, parseCatalogSourceId, type DifficultyKey, type GameDetails, type RoundStats } from '@/lib/types';
 import type { Metadata } from 'next';
 import styles from './leaderboard.module.scss';
 
@@ -72,6 +72,13 @@ export default async function Leaderboard() {
                 ? getArtist(catalog.id).then((a) => a && { id, name: a.name + ARTIST_MODES[catalog.mode].suffix, image: a.images?.[0]?.url ?? null, href })
                 : getAlbum(catalog.id).then((a) => a && { id, name: a.name, image: a.images?.[0]?.url ?? null, href });
             return info.catch(() => null);
+        }
+
+        const mixed = parseMixSourceId(id);
+        if (mixed) {
+            return getMixSources(mixed.kind, mixed.ids)
+                .then((src) => src && { id, name: `Mix · ${src.map((x) => x.name).join(', ')}`, image: src[0].image, href: mixHref(mixed) })
+                .catch(() => null);
         }
 
         return getPlaylist(id)

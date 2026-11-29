@@ -1,0 +1,83 @@
+.collage {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: $surface-2;
+
+    &__cell {
+        position: relative;
+        min-height: 0;
+        overflow: hidden;
+
+        img {
+            object-fit: cover;
+        }
+    }
+
+    // 2 sources: two halves; 3: one tall + two small; 4–5: 2×2 (first four).
+    &[data-count='2'] {
+        grid-template-rows: 1fr;
+    }
+
+    &[data-count='3'] &__cell:first-child {
+        grid-row: span 2;
+    }
+}
+
+.bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-3;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+    min-height: 36px;
+    padding: 4px $space-3 4px 4px;
+    border: 1px solid $border;
+    border-radius: $radius-pill;
+    background: $surface;
+    color: $text;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    @include focus-ring;
+
+    &:hover {
+        border-color: rgba($primary, 0.5);
+    }
+
+    &__img {
+        width: 28px;
+        height: 28px;
+        object-fit: cover;
+        border-radius: 6px;
+
+        &[data-kind='artist'] {
+            border-radius: 50%;
+        }
+    }
+}
+
+.actions {
+    display: flex;
+    gap: $space-2;
+}
+
+.secondary {
+    @include button-secondary;
+}

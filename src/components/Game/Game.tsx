@@ -31,9 +31,31 @@ const shuffle = <T,>(items: T[]) => {
 
 type Round = { choices: GameTrack[]; answer: GameTrack };
 
-/** Pre-pick all rounds: 10 distinct answers, each with 3 distinct decoys. */
-const buildRounds = (tracks: GameTrack[]): Round[] => {
-    const answers = shuffle(tracks).slice(0, MAX_ROUND);
+/**
+ * Answers for a mix: rounds split as evenly as possible between sources (10 over 3 → 4/3/3, the
+ * source getting the extra round chosen at random). A source short of songs is topped up from the rest.
+ */
+const splitAnswers = (tracks: GameTrack[]): GameTrack[] => {
+    const groups = new Map<string, GameTrack[]>();
+    for (const t of shuffle(tracks)) {
+        const key = t.source ?? '';
+        groups.set(key, [...(groups.get(key) ?? []), t]);
+    }
+
+    const sources = shuffle([...groups.keys()]);
+    const base = Math.floor(MAX_ROUND / sources.length);
+    const extra = MAX_ROUND % sources.length;
+
+    const picked = sources.flatMap((key, i) => groups.get(key)!.slice(0, base + (i < extra ? 1 : 0)));
+    const used = new Set(picked.map((t) => t.id));
+    const fill = shuffle(tracks.filter((t) => !used.has(t.id))).slice(0, MAX_ROUND - picked.length);
+
+    return shuffle([...picked, ...fill]);
+};
+
+/** Pre-pick all rounds: 10 distinct answers, each with 3 distinct decoys from the whole pool. */
+const buildRounds = (tracks: GameTrack[], split: boolean): Round[] => {
+    const answers = split ? splitAnswers(tracks) : shuffle(tracks).slice(0, MAX_ROUND);
 
     return answers.map((answer) => {
         const decoys = shuffle(tracks.filter((t) => t.id !== answer.id)).slice(0, CHOICES_PER_ROUND - 1);
@@ -44,14 +66,16 @@ const buildRounds = (tracks: GameTrack[]): Round[] => {
 const REVEAL_MS = 1200;
 const KEYS = ['A', 'B', 'C', 'D'];
 
-const Game = ({ tracks, difficulty, player, onEndGame, onQuit }: {
+const Game = ({ tracks, split = false, difficulty, player, onEndGame, onQuit }: {
     tracks: GameTrack[];
+    /** Mixes: share the rounds evenly between `track.source`s. */
+    split?: boolean;
     difficulty: Difficulty;
     player: SpotifyPlayerControls;
     onEndGame: (rounds: PlayedRound[], picks: Picks) => void;
     onQuit: () => void;
 }) => {
-    const [rounds] = useState(() => buildRounds(tracks));
+    const [rounds] = useState(() => buildRounds(tracks, split));
     const [roundIdx, setRoundIdx] = useState(0);
     const [playing, setPlaying] = useState(false);
     const [failed, setFailed] = useState(false);

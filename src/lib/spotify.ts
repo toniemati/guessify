@@ -293,8 +293,8 @@ const isAltVersion = (name: string) => {
 const RELEASES_CAP = 200;
 const CONCURRENCY = 3;
 
-/** Runs `fn` over `items` with at most CONCURRENCY requests in flight, keeping order. */
-const mapLimited = async <T, R>(items: T[], fn: (item: T) => Promise<R>): Promise<R[]> => {
+/** Runs `fn` over `items` with at most `limit` requests in flight, keeping order. */
+const mapLimited = async <T, R>(items: T[], fn: (item: T) => Promise<R>, limit = CONCURRENCY): Promise<R[]> => {
     const out: R[] = new Array(items.length);
     let next = 0;
     const worker = async () => {
@@ -303,7 +303,7 @@ const mapLimited = async <T, R>(items: T[], fn: (item: T) => Promise<R>): Promis
             out[i] = await fn(items[i]);
         }
     };
-    await Promise.all(Array.from({ length: Math.min(CONCURRENCY, items.length) }, worker));
+    await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
     return out;
 };
 
@@ -348,7 +348,7 @@ export const getArtistTracks = cache(async (artistId: string, features = false):
         .sort((a, b) => (b.release_date ?? '').localeCompare(a.release_date ?? ''));
 
     const albums = await fullAlbums([...ownOrdered, ...featOrdered]);
-    const tracksPerAlbum = await mapLimited(albums, albumTracks);
+    const tracksPerAlbum = await mapLimited(albums, (a) => albumTracks(a));
 
     const byTitle = new Map<string, PlayableTrack>();
 
@@ -363,6 +363,36 @@ export const getArtistTracks = cache(async (artistId: string, features = false):
 
     return [...byTitle.values()];
 });
+
+export type MixSourceInfo = { id: string; name: string; image: string | null; url: string };
+
+/** Names and images of a mix's sources; `null` if any of them doesn't exist. */
+export const getMixSources = cache(async (kind: 'artist' | 'album', ids: string[]): Promise<MixSourceInfo[] | null> => {
+    const items = await Promise.all(ids.map((id) => (kind === 'artist' ? getArtist(id) : getAlbum(id))));
+    if (items.some((i) => !i)) return null;
+    return items.map((i) => ({ id: i!.id, name: i!.name, image: i!.images?.[0]?.url ?? null, url: i!.external_urls.spotify }));
+});
+
+/**
+ * Pool of a mix: each source's tracks tagged with `source`. A song in two sources (a collab, the
+ * same single on two albums) is kept once, for the first source. Two sources load at a time.
+ */
+export const getMixTracks = async (kind: 'artist' | 'album', ids: string[]): Promise<PlayableTrack[]> => {
+    const pools = await mapLimited(
+        ids,
+        async (id) => {
+            if (kind === 'artist') return getArtistTracks(id);
+            const album = await getAlbum(id);
+            return album ? getAlbumTracks(album) : [];
+        },
+        2,
+    );
+
+    const seen = new Set<string>();
+    return pools.flatMap((pool, i) =>
+        pool.filter((t) => !seen.has(t.id) && !!seen.add(t.id)).map((t) => ({ ...t, source: ids[i] })),
+    );
+};
 
 /** The artist's 10 most popular tracks in the user's market. */
 export const getArtistTopTracks = cache(async (artistId: string): Promise<PlayableTrack[]> => {

@@ -11,10 +11,12 @@ export type PlayableTrack = {
     album: { name: string; image: string | null; url: string; releaseDate: string | null };
     addedAt: string;
     addedBy: { id: string; url: string } | null;
+    /** Mixes: which source (artist/album id) this track was drawn for. */
+    source?: string;
 };
 
 /** The fields the game itself needs (sent to the client). */
-export type GameTrack = Pick<PlayableTrack, 'id' | 'uri' | 'name' | 'durationMs' | 'url'> & {
+export type GameTrack = Pick<PlayableTrack, 'id' | 'uri' | 'name' | 'durationMs' | 'url' | 'source'> & {
     /** "Artist A, Artist B" */
     artists: string;
     /** Smallest album cover, for the reveal and the summary. */
@@ -25,6 +27,7 @@ export type GameTrack = Pick<PlayableTrack, 'id' | 'uri' | 'name' | 'durationMs'
 };
 
 export const toGameTrack = (t: PlayableTrack): GameTrack => ({
+    ...(t.source ? { source: t.source } : {}),
     id: t.id,
     uri: t.uri,
     name: t.name,
@@ -98,8 +101,44 @@ export const parseCatalogSourceId = (v: string): CatalogSource | null => {
 export const catalogHref = (s: CatalogSource) =>
     s.kind === 'artist' ? `/play/artist/${s.id}${s.mode === 'all' ? '' : `?mode=${s.mode}`}` : `/play/album/${s.id}`;
 
+// Mixes: 2–5 artists or 2–5 albums/EPs (never both). URL: /play/mix?s=artist-<id>,artist-<id>;
+// saved with a game as `mix-artist-<id>.<id>` (ids sorted, so the same mix always has one id).
+export type MixKind = 'artist' | 'album';
+export type Mix = { kind: MixKind; ids: string[] };
+
+export const MIX_MIN = 2;
+export const MIX_MAX = 5;
+/** Every source in a mix needs this many playable songs. */
+export const MIX_MIN_PER_SOURCE = 4;
+
+const validMix = (kind: string, ids: string[]): Mix | null => {
+    const unique = [...new Set(ids)];
+    if ((kind !== 'artist' && kind !== 'album') || unique.length !== ids.length) return null;
+    if (unique.length < MIX_MIN || unique.length > MIX_MAX || !unique.every(isSpotifyId)) return null;
+    return { kind, ids: unique };
+};
+
+/** `artist-a,artist-b` (URL form) → mix, or null when invalid (mixed kinds, too few/many, bad ids). */
+export const parseMixParam = (raw: unknown): Mix | null => {
+    if (typeof raw !== 'string' || raw.length > 400) return null;
+    const parts = raw.split(',').map((p) => /^(artist|album)-([A-Za-z0-9]{1,64})$/.exec(p.trim()));
+    if (parts.some((p) => !p)) return null;
+    const kinds = new Set(parts.map((p) => p![1]));
+    return kinds.size === 1 ? validMix(parts[0]![1], parts.map((p) => p![2])) : null;
+};
+
+export const mixParam = (m: Mix) => m.ids.map((id) => `${m.kind}-${id}`).join(',');
+export const mixHref = (m: Mix) => `/play/mix?s=${mixParam(m)}`;
+export const mixSourceId = (m: Mix) => `mix-${m.kind}-${[...m.ids].sort().join('.')}`;
+
+export const parseMixSourceId = (v: string): Mix | null => {
+    const m = /^mix-(artist|album)-([A-Za-z0-9.]{1,400})$/.exec(v);
+    return m ? validMix(m[1], m[2].split('.')) : null;
+};
+
 export const isGameSourceId = (v: unknown): v is string =>
-    typeof v === 'string' && (Object.hasOwn(LIBRARY_SOURCES, v) || isSpotifyId(v) || !!parseCatalogSourceId(v));
+    typeof v === 'string' &&
+    (Object.hasOwn(LIBRARY_SOURCES, v) || isSpotifyId(v) || !!parseCatalogSourceId(v) || !!parseMixSourceId(v));
 
 export type DifficultyKey = 'easy' | 'normal' | 'hard';
 

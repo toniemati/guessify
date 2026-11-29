@@ -30,8 +30,12 @@ const parseVolume = (raw: string) => {
     return Number.isFinite(n) && n >= 0 && n <= 1 ? n : null;
 };
 
-const GameLauncher = ({ sourceId, sourceName, tracks, premium }: {
+const GameLauncher = ({ sourceId, sourceName, tracks, premium, split = false, blockedReason = null }: {
     sourceId: string;
+    /** Mixes: rounds are shared evenly between the sources (see Game). */
+    split?: boolean;
+    /** Server-side reason this source can't be played (e.g. a mix source with too few songs). */
+    blockedReason?: string | null;
     sourceName: string;
     tracks: GameTrack[];
     /** `false` = account is known not to have Premium; the SDK isn't even loaded. */
@@ -54,7 +58,7 @@ const GameLauncher = ({ sourceId, sourceName, tracks, premium }: {
 
     const tracksById = useMemo(() => new Map(tracks.map((t) => [t.id, t])), [tracks]);
 
-    const enoughTracks = tracks.length >= MIN_TRACKS;
+    const enoughTracks = tracks.length >= MIN_TRACKS && !blockedReason;
     const canStart = premium && enoughTracks && player.ready;
     const inStage = phase !== 'setup';
 
@@ -138,9 +142,11 @@ const GameLauncher = ({ sourceId, sourceName, tracks, premium }: {
 
     const disabledReason = !premium
         ? 'Spotify Premium is required to play.'
-        : !enoughTracks
-            ? `You need at least ${MIN_TRACKS} playable songs to play (this has ${tracks.length}).`
-            : player.error ?? (!player.ready ? 'Connecting to Spotify…' : null);
+        : blockedReason
+            ? blockedReason
+            : !enoughTracks
+                    ? `You need at least ${MIN_TRACKS} playable songs to play (this has ${tracks.length}).`
+                : player.error ?? (!player.ready ? 'Connecting to Spotify…' : null);
 
     return (
         <>
@@ -245,7 +251,7 @@ const GameLauncher = ({ sourceId, sourceName, tracks, premium }: {
                         {phase === 'countdown' ? <BeforeStart onStart={() => setPhase('playing')} /> : null}
 
                         {phase === 'playing' ? (
-                            <Game key={gameKey} tracks={tracks} difficulty={difficulty} player={player} onEndGame={endGame} onQuit={backToSetup} />
+                            <Game key={gameKey} tracks={tracks} split={split} difficulty={difficulty} player={player} onEndGame={endGame} onQuit={backToSetup} />
                         ) : null}
 
                         {phase === 'summary' && played ? (

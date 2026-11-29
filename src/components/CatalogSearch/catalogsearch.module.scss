@@ -1,7 +1,14 @@
+.wrap {
+    display: flex;
+    flex-flow: column;
+    gap: $space-3;
+    width: 100%;
+    max-width: 640px;
+}
+
 .combo {
     position: relative;
     width: 100%;
-    max-width: 640px;
 }
 
 .field {
@@ -185,5 +192,150 @@
     &__sub {
         font-size: 13px;
         color: $text-muted;
+    }
+}
+
+.option__add {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-left: auto;
+    border: 1px solid $border;
+    border-radius: 50%;
+    background: $surface;
+    color: $text-muted;
+    cursor: pointer;
+    transition: color $base $ease, border-color $base $ease, background-color $base $ease;
+
+    svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    &:hover {
+        color: $text;
+        border-color: $primary;
+    }
+
+    &[data-added] {
+        color: #fff;
+        border-color: $primary;
+        background: $primary;
+    }
+
+    &[aria-disabled='true'] {
+        opacity: 0.35;
+        cursor: not-allowed;
+
+        &:hover {
+            color: $text-muted;
+            border-color: $border;
+        }
+    }
+}
+
+// ---- Draft mix bar under the search -------------------------------------------------------
+
+.mix {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-2 $space-3;
+    padding: $space-3;
+    border: 1px solid rgba($primary, 0.35);
+    border-radius: $radius-md;
+    background: rgba($primary, 0.08);
+
+    &__label {
+        font-weight: 700;
+        font-size: 14px;
+
+        small {
+            margin-left: 4px;
+            font-weight: 500;
+            color: $text-muted;
+        }
+    }
+
+    &__chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $space-2;
+        flex: 1 1 100%;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        order: 3;
+    }
+
+    &__chip {
+        display: inline-flex;
+        align-items: center;
+        gap: $space-2;
+        max-width: 100%;
+        padding: 3px 3px 3px 3px;
+        border: 1px solid $border;
+        border-radius: $radius-pill;
+        background: $surface;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    &__img {
+        flex: none;
+        width: 28px;
+        height: 28px;
+        object-fit: cover;
+        border-radius: 6px;
+
+        &[data-kind='artist'] {
+            border-radius: 50%;
+        }
+    }
+
+    &__name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__remove {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        color: $text-muted;
+        cursor: pointer;
+        @include focus-ring;
+
+        svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        &:hover {
+            color: $text;
+            background: $surface-2;
+        }
+    }
+
+    &__actions {
+        display: flex;
+        gap: $space-2;
+        margin-left: auto;
+    }
+
+    &__clear {
+        @include button-ghost;
+    }
+
+    &__play {
+        @include button-primary;
     }
 }
