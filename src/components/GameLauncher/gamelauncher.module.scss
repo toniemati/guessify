@@ -1,0 +1,224 @@
+.setup {
+    display: flex;
+    flex-flow: column;
+    gap: $space-5;
+    padding: $space-5;
+    @include surface-card;
+    border-radius: $radius-lg;
+    background: radial-gradient(circle at 100% 0%, rgba($primary, 0.16), transparent 60%), $surface;
+
+    &__head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: $space-2;
+    }
+
+    &__title {
+        @include section-title;
+    }
+
+    &__meta {
+        font-size: 14px;
+        color: $text-muted;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__play {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: $space-3 $space-4;
+
+        // Phones: full-width Play button, easy to hit with a thumb.
+        @media (width < $small) {
+            > button:first-child {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    }
+}
+
+.field {
+    display: flex;
+    flex-flow: column;
+    gap: $space-2;
+    border: none;
+    min-width: 0;
+
+    &__label {
+        @include caption;
+        display: flex;
+        gap: $space-2;
+        padding: 0;
+    }
+
+    &__value {
+        color: $primary-light;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.segmented {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: $space-1;
+    padding: $space-1;
+    border-radius: $radius-md;
+    background: $bg;
+    border: 1px solid $border;
+
+    &__option {
+        display: flex;
+        flex-flow: column;
+        align-items: center;
+        gap: 2px;
+        padding: $space-2 $space-2;
+        border-radius: $radius-sm;
+        border: 1px solid transparent;
+        background: transparent;
+        color: $text-muted;
+        cursor: pointer;
+        transition: background-color $base $ease, color $base $ease, border-color $base $ease;
+        @include focus-ring;
+
+        &:hover {
+            color: $text;
+            background: $surface-2;
+        }
+
+        &[data-selected] {
+            background: rgba($primary, 0.2);
+            border-color: rgba($primary, 0.7);
+            color: $text;
+        }
+    }
+
+    &__name {
+        font-weight: 800;
+        text-transform: capitalize;
+    }
+
+    &__info {
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        color: $text-faint;
+
+        [data-selected] & {
+            color: $primary-light;
+        }
+    }
+}
+
+.volume {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+
+    &__range {
+        flex: 1;
+        min-width: 0;
+        height: 8px;
+        border-radius: $radius-pill;
+        appearance: none;
+        background: linear-gradient(90deg, $primary-light, $primary-dark) 0 / var(--fill, 50%) 100% no-repeat, $surface-2;
+        cursor: pointer;
+        @include focus-ring;
+
+        &::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba($primary, 0.35);
+        }
+
+        &::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border: none;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba($primary, 0.35);
+        }
+    }
+
+    &__test {
+        @include button-secondary;
+        min-height: 38px;
+        padding: 0 $space-4;
+        font-size: 14px;
+
+        &[aria-pressed='true'] {
+            border-color: $primary;
+            color: $primary-light;
+        }
+    }
+}
+
+.playButton {
+    @include button-primary;
+    min-height: 56px;
+    padding: 0 $space-6 0 $space-5;
+    font-size: 18px;
+    font-weight: 800;
+
+    svg {
+        width: 22px;
+        height: 22px;
+    }
+}
+
+.hint {
+    flex: 1 1 220px;
+    font-size: 14px;
+    color: $text-muted;
+
+    &__error {
+        flex: 1 1 220px;
+        font-size: 14px;
+        color: $danger;
+        font-weight: 600;
+    }
+}
+
+.retry {
+    @include button-secondary;
+    min-height: 38px;
+}
+
+// Full-screen "focus mode" for countdown, game and summary.
+.stage {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    overflow-y: auto;
+    background:
+        radial-gradient(circle at 50% -10%, rgba($primary, 0.25), transparent 55%),
+        $bg;
+    animation: stage-in 220ms $ease both;
+
+    &__inner {
+        min-height: 100%;
+        padding: max($space-5, env(safe-area-inset-top)) max($space-4, env(safe-area-inset-right)) $space-6 max($space-4, env(safe-area-inset-left));
+        display: flex;
+        flex-flow: column;
+        justify-content: center;
+    }
+}
+
+@keyframes stage-in {
+    from { opacity: 0; }
+}
+
+.helpLink {
+    font-size: 14px;
+    font-weight: 700;
+    color: $primary-light;
+    text-underline-offset: 3px;
+    border-radius: $radius-sm;
+    @include focus-ring;
+}

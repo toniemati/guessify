@@ -1,12 +1,80 @@
 .playlistsList {
-    width: 100%;
-    display: flex;
-    flex-flow: row wrap;
-    justify-content: space-evenly;
-    gap: 3rem 2rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: $space-4;
 
-    a {
-        text-decoration: none;
-        color: $color;
+    @media (width >= $small) {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: $space-5;
+    }
+}
+
+.wrap {
+    display: flex;
+    flex-flow: column;
+    gap: $space-4;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-3;
+}
+
+.search {
+    flex: 1 1 240px;
+    max-width: 420px;
+    min-height: 44px;
+    padding: 0 $space-4 0 40px;
+    border-radius: $radius-pill;
+    border: 1px solid $border;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239a97a8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 14px 50% / 18px no-repeat,
+        $surface;
+    color: $text;
+    font: inherit;
+    transition: border-color $base $ease;
+
+    &::placeholder {
+        color: $text-faint;
+    }
+
+    &:focus-visible {
+        outline: none;
+        border-color: $primary;
+        box-shadow: 0 0 0 3px rgba($primary, 0.3);
+    }
+}
+
+.count {
+    font-size: 13px;
+    color: $text-faint;
+}
+
+.empty {
+    @include surface-card;
+    padding: $space-6;
+    text-align: center;
+    color: $text-muted;
+}
+
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.section {
+    display: flex;
+    flex-flow: column;
+    gap: $space-4;
+
+    &__title {
+        @include section-title;
+        margin-right: auto;
     }
 }

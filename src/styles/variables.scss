@@ -1,21 +1,223 @@
-// * Colors
-$spotify-primary: #1ED760;
+// Guessify design tokens. Injected into every SCSS module via next.config.ts (`@use "variables" as *`).
+// The same values are exposed as CSS custom properties on :root in globals.scss.
 
-$background: rgb(26, 26, 26);
+// * Colors – derived from the logo (black vinyl, purple rim, lavender→violet label)
+$bg: #121016;
+$surface: #1b1922;
+$surface-2: #24202e;
+$border: #2e2939;
 
-$color: rgb(225, 225, 225);
-$color-secondary: rgba(175, 175, 175);
-$color-third: rgba(125, 125, 125);
-$color-fourth: rgba(75, 75, 75);
+$text: #ecebf1;
+$text-muted: #9a97a8;
+$text-faint: #6b6878;
 
+$primary: #8b5cf6;
+$primary-light: #c4b5fd;
+$primary-dark: #7c3aed;
+$gradient: linear-gradient(135deg, $primary-light 0%, $primary-dark 100%);
+$glow: 0 0 0 1px rgba($primary, 0.45), 0 12px 32px -8px rgba($primary, 0.45);
+
+$success: #34d399;
+$danger: #f87171;
+$warning: #fbbf24;
+
+// Only for the "Login with Spotify" button (Spotify branding guidelines).
+$spotify-green: #1ed760;
+
+// Legacy aliases (kept so nothing breaks; prefer the names above)
+$background: $bg;
+$color: $text;
+$color-secondary: $text-muted;
+$color-third: $text-faint;
+
+// * Radii
+$radius-sm: 8px;
+$radius-md: 12px;
+$radius-lg: 20px;
+$radius-pill: 999px;
+
+// * Spacing scale
+$space-1: 0.25rem;
+$space-2: 0.5rem;
+$space-3: 0.75rem;
+$space-4: 1rem;
+$space-5: 1.5rem;
+$space-6: 2rem;
+$space-7: 3rem;
+
+// * Shadows
+$shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+$shadow-md: 0 8px 24px -6px rgba(0, 0, 0, 0.55);
+$shadow-lg: 0 24px 60px -12px rgba(0, 0, 0, 0.7);
+
+// * Motion
+$fast: 120ms;
+$base: 200ms;
+$slow: 360ms;
+$ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
 // * Responsive device breakpoints
 $small: 576px;
 $medium: 768px;
 $large: 992px;
 
-@mixin header {
-    font-size: 32px;
+// * Type scale
+@mixin page-title {
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    text-wrap: balance;
+}
+
+@mixin section-title {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+@mixin caption {
+    font-size: 12px;
     font-weight: 600;
-    letter-spacing: 1px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $text-muted;
+}
+
+// Old name used by some modules.
+@mixin header {
+    @include page-title;
+}
+
+// * Interaction helpers
+@mixin focus-ring {
+    &:focus-visible {
+        outline: 2px solid $primary-light;
+        outline-offset: 3px;
+    }
+}
+
+@mixin surface-card {
+    background: $surface;
+    border: 1px solid $border;
+    border-radius: $radius-md;
+}
+
+// * Buttons
+@mixin button-base {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: $space-2;
+    min-height: 44px;
+    padding: 0 $space-5;
+    border-radius: $radius-pill;
+    font: inherit;
+    font-weight: 700;
+    font-size: 15px;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform $fast $ease, box-shadow $base $ease, background-color $base $ease, border-color $base $ease, color $base $ease;
+    @include focus-ring;
+
+    &:disabled,
+    &[aria-disabled='true'] {
+        cursor: not-allowed;
+        opacity: 0.45;
+        transform: none;
+        box-shadow: none;
+    }
+}
+
+@mixin button-primary {
+    @include button-base;
+    background: $gradient;
+    color: #fff;
+    box-shadow: 0 6px 20px -6px rgba($primary, 0.6);
+
+    &:hover:not(:disabled) {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 28px -6px rgba($primary, 0.75);
+    }
+
+    &:active:not(:disabled) {
+        transform: translateY(0);
+    }
+}
+
+@mixin button-secondary {
+    @include button-base;
+    background: transparent;
+    color: $text;
+    border-color: $border;
+
+    &:hover:not(:disabled) {
+        border-color: $primary;
+        color: $primary-light;
+    }
+}
+
+@mixin button-ghost {
+    @include button-base;
+    background: transparent;
+    color: $text-muted;
+
+    &:hover:not(:disabled) {
+        background: $surface-2;
+        color: $text;
+    }
+}
+
+// * Collapsible <details> card: the whole card is the interactive surface.
+// Header and body share the same horizontal inset; hover changes the border and chevron, not a separate block.
+@mixin collapsible-card {
+    @include surface-card;
+    border-radius: $radius-lg;
+    transition: border-color $base $ease;
+
+    &:hover,
+    &:focus-within {
+        border-color: rgba($primary, 0.45);
+    }
+
+    > summary {
+        display: flex;
+        align-items: center;
+        gap: $space-3;
+        padding: $space-4 $space-5;
+        cursor: pointer;
+        font-weight: 800;
+        list-style: none;
+        border-radius: $radius-lg;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &::after {
+            content: '';
+            flex-shrink: 0;
+            width: 9px;
+            height: 9px;
+            margin-left: auto;
+            border-right: 2px solid $text-muted;
+            border-bottom: 2px solid $text-muted;
+            transform: translateY(-2px) rotate(45deg);
+            transition: transform $base $ease, border-color $base $ease;
+        }
+
+        &:hover::after {
+            border-color: $primary-light;
+        }
+
+        &:focus-visible {
+            outline: 2px solid $primary-light;
+            outline-offset: 2px;
+        }
+    }
+
+    &[open] > summary::after {
+        transform: translateY(2px) rotate(-135deg);
+    }
 }

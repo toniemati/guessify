@@ -1,0 +1,175 @@
+.page {
+    display: flex;
+    flex-flow: column;
+    gap: $space-6;
+    max-width: 820px;
+
+    &__head {
+        display: flex;
+        flex-flow: column;
+        gap: $space-2;
+    }
+
+    &__eyebrow {
+        @include caption;
+        color: $primary-light;
+    }
+
+    &__title {
+        @include page-title;
+    }
+
+    &__sub {
+        color: $text-muted;
+        max-width: 60ch;
+        line-height: 1.5;
+    }
+}
+
+.section {
+    display: flex;
+    flex-flow: column;
+    gap: $space-4;
+    scroll-margin-top: 96px;
+
+    &__title {
+        @include section-title;
+    }
+}
+
+.steps {
+    display: grid;
+    gap: $space-3;
+    list-style: none;
+
+    @media (width >= $small) {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    &__item {
+        display: flex;
+        gap: $space-3;
+        padding: $space-4;
+        @include surface-card;
+
+        h3 {
+            font-size: 16px;
+            font-weight: 800;
+            margin-bottom: $space-1;
+        }
+
+        p {
+            color: $text-muted;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+    }
+
+    &__num {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: $gradient;
+        color: #fff;
+        font-weight: 800;
+    }
+}
+
+.formula {
+    padding: $space-4 $space-5;
+    @include surface-card;
+    font-size: 17px;
+    text-align: center;
+
+    strong {
+        color: $primary-light;
+    }
+}
+
+.list {
+    display: grid;
+    gap: $space-3;
+    padding-left: $space-5;
+    line-height: 1.55;
+    color: $text-muted;
+
+    strong,
+    em {
+        color: $text;
+    }
+
+    kbd {
+        display: inline-block;
+        min-width: 20px;
+        padding: 0 4px;
+        border: 1px solid $border;
+        border-radius: 4px;
+        background: $surface-2;
+        font: inherit;
+        font-size: 12px;
+        text-align: center;
+    }
+}
+
+.tableWrap {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+
+    th,
+    td {
+        padding: $space-3 $space-4;
+        text-align: left;
+        border-bottom: 1px solid $border;
+        white-space: nowrap;
+    }
+
+    thead th {
+        @include caption;
+    }
+
+    tbody th {
+        text-transform: capitalize;
+        font-weight: 800;
+    }
+}
+
+.sources {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: $space-3;
+
+    div {
+        padding: $space-4;
+        @include surface-card;
+    }
+
+    dt {
+        font-weight: 800;
+        margin-bottom: $space-1;
+    }
+
+    dd {
+        color: $text-muted;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+}
+
+.note {
+    color: $text-faint;
+    font-size: 14px;
+}
+
+.cta {
+    &__button {
+        @include button-primary;
+    }
+}

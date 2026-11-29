@@ -1,91 +1,63 @@
 import Image from 'next/image';
 import styles from './playlistdetails.module.scss';
-import Link from 'next/link';
-import { Track } from '@/pages/playlist/[id]';
 
-const PlaylistDetails = ({ playlist, playlistOwner, playlistTracks }: {
-    playlist: SpotifyApi.SinglePlaylistResponse;
-    playlistOwner: SpotifyApi.UserProfileResponse;
-    playlistTracks: Track[];
-}) => {
-    return (
-        <div className={styles.playlistDetails}>
-            <div className={styles.playlistDetails__left}>
-                <Image
-                    src={playlist.images[0].url}
-                    alt={playlist.name}
-                    fill
-                    priority
-                    sizes='100vh'
-                    style={{
-                        objectFit: 'cover',
-                    }}
-                />
-            </div>
+export type SourceHero = {
+    eyebrow: string;
+    title: string;
+    url: string;
+    description?: string;
+    image: string | null;
+    /** Shown instead of the image (e.g. the Liked Songs heart). */
+    cover?: React.ReactNode;
+    owner?: { name: string; image: string | null; url: string | null };
+    /** Omitted when unknown (e.g. Liked Songs without permission). */
+    total?: number;
+};
 
-            <div className={styles.playlistDetails__right}>
-                <Link
-                    href={playlist.external_urls.spotify}
-                    target='_blank'
-                    className={styles.playlistDetails__right__link}
-                    title={`Check ${playlist.name} playlist on spotify`}
-                >
-                    <h1 className={styles.playlistDetails__right__link__name}>
-                        {playlist.name}
-                    </h1>
-                </Link>
+const PlaylistDetails = ({ hero }: { hero: SourceHero }) => (
+    <section className={styles.playlistDetails}>
+        <div className={styles.playlistDetails__cover}>
+            {hero.image ? (
+                <Image src={hero.image} alt="" fill priority sizes="240px" style={{ objectFit: 'cover' }} />
+            ) : (
+                hero.cover ?? null
+            )}
+        </div>
 
-                <div
-                    className={styles.playlistDetails__right__desc}
-                    dangerouslySetInnerHTML={{
-                        __html: playlist.description ?? ''
-                    }}
-                />
+        <div className={styles.playlistDetails__body}>
+            <span className={styles.playlistDetails__eyebrow}>{hero.eyebrow}</span>
 
-                <div className={styles.playlistDetails__right__details}>
-                    <div className={styles.playlistDetails__right__details__box}>
+            <h1 className={styles.playlistDetails__title}>
+                <a href={hero.url} target="_blank" rel="noopener noreferrer" title="Open on Spotify">
+                    {hero.title}
+                </a>
+            </h1>
 
-                        {playlistOwner.images?.length ? (
-                            <div className={styles.playlistDetails__right__details__image}>
-                                <Image
-                                    src={playlistOwner.images[0].url}
-                                    alt={playlistOwner.display_name ?? playlistOwner.id}
-                                    fill
-                                    sizes='100vh'
-                                    style={{
-                                        objectFit: 'cover',
-                                        borderRadius: '0.5rem'
-                                    }}
-                                />
-                            </div>
-                        ) : null}
+            {hero.description ? <p className={styles.playlistDetails__desc}>{hero.description}</p> : null}
 
-                        <Link
-                            href={playlistOwner.external_urls.spotify}
-                            target='_blank'
-                            className={styles.playlistDetails__right__details__user}
-                            title={`Check ${playlistOwner.display_name} profile on spotify`}
-                        >
-                            {playlistOwner.display_name}
-                        </Link>
-                    </div>
+            <div className={styles.playlistDetails__meta}>
+                {hero.owner ? (
+                    hero.owner.url ? (
+                        <a href={hero.owner.url} target="_blank" rel="noopener noreferrer" className={styles.playlistDetails__owner}>
+                            {hero.owner.image ? (
+                                <Image src={hero.owner.image} alt="" width={24} height={24} className={styles.playlistDetails__avatar} />
+                            ) : null}
+                            {hero.owner.name}
+                        </a>
+                    ) : (
+                        <span className={styles.playlistDetails__owner}>{hero.owner.name}</span>
+                    )
+                ) : null}
 
-                    <span className={styles.playlistDetails__right__details__dot}>•</span>
-
-                    <div className={styles.playlistDetails__right__details__box}>
-                        <span>{playlist.tracks.total} songs</span>
-
-                        {playlistTracks.length ? (
-                            <span className={styles.playlistDetails__right__details__hours}>
-                                ({playlistTracks.length} to play)
-                            </span>
-                        ) : null}
-                    </div>
-
-                </div>
+                {hero.owner && hero.total !== undefined ? <span className={styles.playlistDetails__dot} aria-hidden>•</span> : null}
+                {hero.total !== undefined ? (
+                    <span>
+                        {hero.total.toLocaleString('en-US')} {hero.total === 1 ? 'song' : 'songs'}
+                    </span>
+                ) : null}
             </div>
         </div>
-    )
-}
+    </section>
+);
 
 export default PlaylistDetails;

@@ -1,11 +1,9 @@
 import styles from './loading.module.scss';
 
-const Loading = () => {
-    return (
-        <div className={styles.loading}>
-            <div className={styles.loader}/>
-        </div>
-    )
-}
+const Loading = () => (
+    <div className={styles.loading} role="status" aria-label="Loading">
+        <div className={styles.loader} />
+    </div>
+);
 
-export default Loading
+export default Loading;

@@ -1,25 +1,34 @@
 .difficultySwitcher {
-    display: flex;
-    column-gap: 2rem;
-    text-transform: uppercase;
+    display: inline-flex;
+    width: fit-content;
+    padding: 4px;
+    gap: 4px;
+    border-radius: $radius-pill;
+    background: $surface-2;
+    border: 1px solid $border;
 
-    @mixin item {
+    &__item,
+    &__item__active {
+        padding: $space-1 $space-4;
+        border-radius: $radius-pill;
+        font-weight: 700;
+        font-size: 14px;
+        text-transform: capitalize;
         cursor: pointer;
-        font-weight: 600;
-        transition: all 0.2s ease-in-out;
-
-        &:hover {
-            filter: brightness(75%);
-        }
+        transition: background-color $base $ease, color $base $ease;
+        @include focus-ring;
     }
 
     &__item {
-        @include item;
+        color: $text-muted;
 
-        &__active {
-            @include item;
-            color: $spotify-primary;
+        &:hover {
+            color: $text;
         }
     }
 
+    &__item__active {
+        background: $gradient;
+        color: #fff;
+    }
 }

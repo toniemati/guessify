@@ -1,0 +1,134 @@
+// Shared between server and client — keep this free of server-only imports.
+
+export type PlayableTrack = {
+    id: string;
+    uri: string;
+    name: string;
+    durationMs: number;
+    explicit: boolean;
+    url: string;
+    artists: { id: string; name: string; url: string }[];
+    album: { name: string; image: string | null; url: string; releaseDate: string | null };
+    addedAt: string;
+    addedBy: { id: string; url: string } | null;
+};
+
+/** The fields the game itself needs (sent to the client). */
+export type GameTrack = Pick<PlayableTrack, 'id' | 'uri' | 'name' | 'durationMs' | 'url'> & {
+    /** "Artist A, Artist B" */
+    artists: string;
+    /** Smallest album cover, for the reveal and the summary. */
+    image: string | null;
+    album: string;
+    /** Album release year (for the reveal, summary and hints). */
+    year: number | null;
+};
+
+export const toGameTrack = (t: PlayableTrack): GameTrack => ({
+    id: t.id,
+    uri: t.uri,
+    name: t.name,
+    durationMs: t.durationMs,
+    url: t.url,
+    artists: t.artists.map((a) => a.name).join(', '),
+    image: t.album.image,
+    album: t.album.name,
+    year: releaseYear(t.album.releaseDate),
+});
+
+export const releaseYear = (date: string | null | undefined) => {
+    const year = Number(date?.slice(0, 4));
+    return Number.isInteger(year) && year > 1800 ? year : null;
+};
+
+// ---- Game sources ------------------------------------------------------------------------
+// Besides real playlists, games can be played from the user's library. Each has a pseudo id
+// used in URLs (/play/<id>) and, for top tracks, one saved id per time range.
+
+/** Pseudo playlist id for the user's Liked Songs. */
+export const LIKED_ID = 'liked';
+export const TOP_ID = 'top';
+export const RECENT_ID = 'recent';
+
+export type TopRange = 'short' | 'medium' | 'long';
+
+export const TOP_RANGES: Record<TopRange, { label: string; api: string }> = {
+    short: { label: 'Last 4 weeks', api: 'short_term' },
+    medium: { label: 'Last 6 months', api: 'medium_term' },
+    long: { label: 'All time', api: 'long_term' },
+};
+
+export const parseTopRange = (raw: unknown): TopRange =>
+    typeof raw === 'string' && Object.hasOwn(TOP_RANGES, raw) ? (raw as TopRange) : 'medium';
+
+/** Library sources as stored with a game (`playlist_id` column), with display names and links. */
+export const LIBRARY_SOURCES: Record<string, { name: string; href: string }> = {
+    [LIKED_ID]: { name: 'Liked Songs', href: `/play/${LIKED_ID}` },
+    [RECENT_ID]: { name: 'Recently played', href: `/play/${RECENT_ID}` },
+    'top-short': { name: 'Top tracks · last 4 weeks', href: '/play/top?range=short' },
+    'top-medium': { name: 'Top tracks · last 6 months', href: '/play/top?range=medium' },
+    'top-long': { name: 'Top tracks · all time', href: '/play/top?range=long' },
+};
+
+/** Real Spotify ids are base62; library sources come from the allowlist above. */
+export const isSpotifyId = (v: unknown): v is string => typeof v === 'string' && /^[A-Za-z0-9]{1,64}$/.test(v);
+export const isGameSourceId = (v: unknown): v is string =>
+    typeof v === 'string' && (Object.hasOwn(LIBRARY_SOURCES, v) || isSpotifyId(v));
+
+export type DifficultyKey = 'easy' | 'normal' | 'hard';
+
+export type Difficulty = {
+    label: DifficultyKey;
+    time: number;
+    multiplier: number;
+};
+
+export const DIFFICULTIES: Record<DifficultyKey, Difficulty> = {
+    easy: { label: 'easy', time: 10_000, multiplier: 2 },
+    normal: { label: 'normal', time: 7_000, multiplier: 3 },
+    hard: { label: 'hard', time: 4_000, multiplier: 6 },
+};
+
+export const MAX_ROUND = 10;
+// 10 unique answers + enough decoys that rounds don't repeat the same four songs.
+export const MIN_TRACKS = 16;
+export const CHOICES_PER_ROUND = 4;
+
+export type RoundStats = {
+    guess_from_tracks: string[];
+    correct_track: string;
+    guessed: boolean;
+    time: number;
+    score: number;
+    /** Hint used this round: halves the points. */
+    hint?: boolean;
+};
+
+export type GameDetails = {
+    user_id: string;
+    playlist_id: string;
+    score: number;
+    rounds: RoundStats[];
+    volume: number | null;
+    difficulty: Difficulty | null;
+};
+
+/** Points = time left (ms) × difficulty multiplier; a hint halves them. */
+export const roundScore = (difficulty: Difficulty, guessed: boolean, time: number, hint = false) => {
+    if (!guessed) return 0;
+
+    const points = Math.max(0, (difficulty.time - time) * difficulty.multiplier);
+    return Math.round(hint ? points / 2 : points);
+};
+
+/** Spotify descriptions contain HTML entities and <a> tags. Render as plain text instead of innerHTML. */
+export const plainText = (html: string | null | undefined) =>
+    (html ?? '')
+        .replace(/<[^>]*>/g, '')
+        .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+        .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+        .replace(/&quot;/g, '"')
+        .replace(/&apos;|&#39;/g, "'")
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&amp;/g, '&');

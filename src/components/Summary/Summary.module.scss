@@ -1,72 +1,332 @@
 .summary {
-    padding: 1rem 2rem;
     display: flex;
     flex-flow: column;
-    row-gap: 1rem;
+    align-items: center;
+    gap: $space-6;
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: $space-5 0;
+    text-align: center;
 
-    @media (width >=$medium) {
-        max-width: 400px;
-        margin: 3rem auto;
-        padding: 2rem;
-        border-radius: 0.5rem;
-        box-shadow: 0 0 10px 1px #888;
+    &__hero {
+        display: flex;
+        flex-flow: column;
+        align-items: center;
+        gap: $space-2;
+        width: 100%;
+        padding: $space-6 $space-4;
+        border-radius: $radius-lg;
+        background:
+            radial-gradient(circle at 50% 0%, rgba($primary, 0.35), transparent 70%),
+            $surface;
+        border: 1px solid rgba($primary, 0.45);
     }
 
-    &__header {
-        @include header;
+    &__eyebrow {
+        @include caption;
+        color: $primary-light;
     }
 
     &__score {
-        font-size: 24px;
-        font-weight: 500;
-        display: flex;
-        align-items: center;
-        column-gap: 5px;
-
-        .summary__value {
-            color: $spotify-primary;
-            font-size: 28px;
-            font-weight: 500;
-        }
+        font-size: clamp(64px, 14vw, 112px);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.03em;
+        font-variant-numeric: tabular-nums;
+        background: $gradient;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
     }
 
-    &__row {
-        font-size: 20px;
-        font-weight: 500;
-        display: flex;
-        align-items: center;
-        column-gap: 5px;
+    &__label {
+        color: $text-muted;
+    }
 
-        .summary__value {
-            color: $spotify-primary;
-            font-size: 24px;
-            font-weight: 500;
+    &__difficulty {
+        padding: $space-1 $space-3;
+        border-radius: $radius-pill;
+        background: rgba($primary, 0.18);
+        color: $primary-light;
+        font-weight: 800;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+
+    &__tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: $space-3;
+        width: 100%;
+    }
+
+    &__tile {
+        display: flex;
+        flex-flow: column;
+        gap: $space-1;
+        padding: $space-4;
+        @include surface-card;
+        text-align: left;
+
+        dt {
+            @include caption;
+            font-size: 11px;
+        }
+
+        dd {
+            font-size: 26px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
         }
     }
 
     &__buttons {
         display: flex;
-        justify-content: space-between;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: $space-3;
     }
 
-    &__button {
-        border: none;
-        outline: none;
-        width: fit-content;
-        // margin: 0 auto;
-        background: $spotify-primary;
-        color: black;
-        font-size: 20px;
-        font-weight: 600;
-        padding: 0.5rem 1rem;
-        border-radius: 0.5rem;
-        cursor: pointer;
-        transition: all 0.2s ease-in-out;
-        opacity: 0.75;
+    &__primary {
+        @include button-primary;
+        min-width: 160px;
+    }
+
+    &__secondary {
+        @include button-secondary;
+        min-width: 160px;
+    }
+
+    &__save {
+        margin-top: $space-2;
+        font-size: 13px;
+        color: $text-muted;
+
+        &[data-state='saved'] { color: $success; }
+        &[data-state='failed'] { color: $warning; }
+    }
+
+    &__manual {
+        display: flex;
+        flex-flow: column;
+        gap: $space-2;
+        width: 100%;
+        text-align: left;
+        font-size: 14px;
+        color: $text-muted;
+
+        input {
+            width: 100%;
+            padding: $space-3;
+            border-radius: $radius-sm;
+            border: 1px solid $border;
+            background: $surface;
+            color: $text;
+            font: inherit;
+            @include focus-ring;
+        }
+    }
+}
+
+.review {
+    width: 100%;
+    display: flex;
+    flex-flow: column;
+    gap: $space-3;
+    text-align: left;
+
+    &__title {
+        @include section-title;
+    }
+
+    &__list {
+        display: flex;
+        flex-flow: column;
+        gap: $space-2;
+        list-style: none;
+    }
+
+    &__item {
+        display: grid;
+        grid-template-columns: 20px 48px 1fr auto auto;
+        align-items: center;
+        gap: $space-3;
+        padding: $space-2 $space-3;
+        @include surface-card;
+        border-left: 3px solid $success;
+
+        &[data-result='miss'] {
+            border-left-color: $danger;
+        }
+    }
+
+    &__num {
+        color: $text-faint;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+    }
+
+    &__art {
+        position: relative;
+        width: 48px;
+        height: 48px;
+        border-radius: $radius-sm;
+        overflow: hidden;
+        background: $surface-2;
+
+        img {
+            object-fit: cover;
+        }
+    }
+
+    &__text {
+        display: flex;
+        flex-flow: column;
+        min-width: 0;
+    }
+
+    &__name {
+        font-weight: 800;
+        text-decoration: none;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        @include focus-ring;
 
         &:hover {
-            transform: rotateZ(-5deg);
-            opacity: 1;
+            color: $primary-light;
+            text-decoration: underline;
         }
+    }
+
+    &__artist,
+    &__pick {
+        font-size: 13px;
+        color: $text-muted;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__pick {
+        color: $danger;
+    }
+
+    &__nums {
+        display: flex;
+        flex-flow: column;
+        align-items: flex-end;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__points {
+        font-weight: 800;
+        color: $success;
+
+        [data-result='miss'] & {
+            color: $text-faint;
+        }
+    }
+
+    &__time {
+        font-size: 12px;
+        color: $text-faint;
+    }
+}
+
+.like {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: $text-faint;
+    cursor: pointer;
+    transition: color $base $ease, background-color $base $ease;
+    @include focus-ring;
+
+    svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+    }
+
+    &:hover:not(:disabled) {
+        color: $primary-light;
+        background: $surface-2;
+    }
+
+    &[data-state='busy'] {
+        opacity: 0.6;
+    }
+
+    &[data-state='done'] {
+        color: $primary-light;
+
+        svg {
+            fill: currentColor;
+        }
+    }
+
+    &[data-state='error'] {
+        color: $danger;
+    }
+}
+
+.relogin {
+    font-size: 13px;
+    font-weight: 700;
+    color: $primary-light;
+    white-space: nowrap;
+    @include focus-ring;
+}
+
+.missed {
+    display: flex;
+    flex-flow: column;
+    align-items: center;
+    gap: $space-2;
+    text-align: center;
+    color: $text-muted;
+    font-size: 14px;
+
+    a {
+        color: $primary-light;
+        font-weight: 700;
+    }
+
+    [role='alert'] {
+        color: $danger;
+    }
+}
+
+@media (width < $small) {
+    .review__item {
+        grid-template-columns: 48px 1fr auto;
+    }
+
+    .review__num {
+        display: none;
+    }
+
+    .review__art {
+        grid-row: 1 / span 2;
+    }
+
+    .review__nums {
+        grid-column: 2;
+        flex-flow: row;
+        align-items: baseline;
+        gap: $space-3;
+    }
+
+    .like {
+        grid-row: 1 / span 2;
+        grid-column: 3;
     }
 }

@@ -1,48 +1,38 @@
-import Image from "next/image";
-import Link from "next/link";
-import { GameDetails } from "../Summary/Summary";
-import Statistics from "./Statistics/Statistics";
+import type { GameDetails } from '@/lib/types';
+import Image from 'next/image';
+import LikedCover, { type LibraryKind } from '../LikedCover/LikedCover';
+import Link from 'next/link';
+import Statistics from './Statistics/Statistics';
 import styles from './StatsPlaylist.module.scss';
 
+export type StatsUser = { id: string; name: string; image: string | null; url: string };
+
 const StatsPlaylist = ({ playlist, users, stats }: {
-    playlist: SpotifyApi.SinglePlaylistResponse;
-    users: SpotifyApi.UserProfileResponse[];
-    stats: { [difficultyLabel: string]: GameDetails[] }
-}) => {
-    return (
-        <div className={styles.statsPlaylist}>
-            <Link
-                href={`/playlist/${playlist.id}`}
-                className={styles.statsPlaylist__playlistTitle}
-                title={`Try to play ${playlist.name}`}
-            >
+    playlist: { id: string; name: string; image: string | null; href?: string; kind?: LibraryKind };
+    users: StatsUser[];
+    stats: Record<string, GameDetails[]>;
+}) => (
+    <section className={styles.statsPlaylist}>
+        <div className={styles.statsPlaylist__side}>
+            {playlist.image ? (
+                <Image src={playlist.image} alt="" width={200} height={200} className={styles.statsPlaylist__cover} />
+            ) : playlist.kind ? (
+                <span className={styles.statsPlaylist__libraryCover}>
+                    <LikedCover kind={playlist.kind} />
+                </span>
+            ) : null}
+
+            <Link href={playlist.href ?? `/play/${playlist.id}`} className={styles.statsPlaylist__playlistTitle}>
                 {playlist.name}
             </Link>
 
-            <div className={styles.statsPlaylist__box}>
-                <div className={styles.statsPlaylist__box__left}>
-                    {playlist.images[0].url ? (
-                        <Image
-                            src={playlist.images[0].url}
-                            alt={playlist.name}
-                            width={200}
-                            height={200}
-                            quality={100}
-                            style={{
-                                objectFit: 'cover',
-                                borderRadius: '0.5rem'
-                            }}
-                        />
-                    ) : null}
-                </div>
-
-                <Statistics
-                    stats={stats}
-                    users={users}
-                />
-            </div>
+            <Link href={playlist.href ?? `/play/${playlist.id}`} className={styles.statsPlaylist__play}>
+                {playlist.kind ? 'Play this' : 'Play this playlist'}
+            </Link>
         </div>
-    )
-}
 
-export default StatsPlaylist
+        <Statistics stats={stats} users={users} />
+    </section>
+);
+
+export default StatsPlaylist;

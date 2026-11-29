@@ -1,0 +1,163 @@
+.login {
+    position: relative;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: $space-6 $space-4;
+    overflow: hidden;
+
+    // Soft purple glow behind the record
+    &::before {
+        content: '';
+        position: absolute;
+        width: 640px;
+        height: 640px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba($primary, 0.28), transparent 65%);
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -62%);
+        pointer-events: none;
+    }
+
+    &__box {
+        position: relative;
+        display: flex;
+        flex-flow: column;
+        align-items: center;
+        gap: $space-5;
+        text-align: center;
+        max-width: 420px;
+    }
+
+    &__brand {
+        display: flex;
+        flex-flow: column;
+        align-items: center;
+        gap: $space-3;
+        animation: rise 700ms $ease both;
+    }
+
+    &__logo {
+        filter: drop-shadow(0 18px 40px rgba($primary, 0.45));
+        animation: spin-in 1.2s $ease both;
+    }
+
+    &__title {
+        font-size: clamp(44px, 10vw, 64px);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1;
+    }
+
+    &__accent {
+        background: $gradient;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    &__tagline {
+        color: $text-muted;
+        font-size: 18px;
+    }
+
+    // Spotify branding: their green with black text.
+    &__link {
+        @include button-base;
+        min-height: 52px;
+        padding: 0 $space-6;
+        background: $spotify-green;
+        color: #000;
+        font-size: 17px;
+        font-weight: 800;
+        animation: rise 700ms 150ms $ease both;
+
+        &:hover {
+            transform: translateY(-1px) scale(1.02);
+            box-shadow: 0 10px 28px -8px rgba($spotify-green, 0.6);
+        }
+    }
+
+    &__error {
+        padding: $space-2 $space-4;
+        border-radius: $radius-sm;
+        background: rgba($danger, 0.12);
+        color: $danger;
+        font-weight: 600;
+    }
+
+    &__steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: $space-2;
+        width: 100%;
+        list-style: none;
+        counter-reset: step;
+        animation: rise 700ms 300ms $ease both;
+
+        li {
+            display: flex;
+            flex-flow: column;
+            align-items: center;
+            gap: 2px;
+            padding: $space-3 $space-2;
+            @include surface-card;
+            counter-increment: step;
+            font-size: 13px;
+            color: $text-muted;
+
+            &::before {
+                content: counter(step);
+                display: grid;
+                place-items: center;
+                width: 26px;
+                height: 26px;
+                margin-bottom: $space-1;
+                border-radius: 50%;
+                background: rgba($primary, 0.2);
+                color: $primary-light;
+                font-weight: 800;
+            }
+
+            strong {
+                color: $text;
+                font-size: 14px;
+            }
+        }
+    }
+
+    &__help {
+        font-size: 14px;
+        font-weight: 700;
+        color: $primary-light;
+        text-underline-offset: 3px;
+        border-radius: 4px;
+
+        &:focus-visible {
+            outline: 2px solid $primary-light;
+            outline-offset: 3px;
+        }
+    }
+
+    &__note {
+        max-width: 36ch;
+        line-height: 1.5;
+        color: $text-faint;
+        font-size: 14px;
+    }
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+}
+
+@keyframes spin-in {
+    from {
+        opacity: 0;
+        transform: rotate(-120deg) scale(0.8);
+    }
+}

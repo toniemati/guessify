@@ -1,118 +1,226 @@
 .header {
-    display: flex;
-    flex-flow: row wrap;
-    justify-content: space-between;
-    align-items: center;
-    row-gap: 0.5rem;
     position: sticky;
     top: 0;
-    padding: 1rem;
-    background: rgb(26, 26, 26);
-    background: linear-gradient(0deg, rgba(26, 26, 26, 1) 0%, rgba(31, 31, 31, 1) 50%, rgba(26, 26, 26, 1) 100%);
-    z-index: 1;
+    z-index: 10;
+    display: flex;
+    flex-flow: row nowrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: $space-3;
+    padding: $space-3 max($space-4, env(safe-area-inset-right)) $space-3 max($space-4, env(safe-area-inset-left));
+    padding-top: calc(#{$space-3} + env(safe-area-inset-top));
+    background: rgba($bg, 0.72);
+    backdrop-filter: saturate(160%) blur(14px);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+    border-bottom: 1px solid rgba($border, 0.8);
 
-    @media (width >=$small) {
-        padding: 1rem;
+    @media (width >= $small) {
+        padding: $space-3 $space-6;
+    }
+
+    &__left {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: $space-2 $space-5;
+    }
+
+    &__right {
+        display: flex;
+        align-items: center;
+        gap: $space-4;
+    }
+
+    &__brand {
+        display: flex;
+        align-items: center;
+        gap: $space-2;
+        text-decoration: none;
+        color: $text;
+        border-radius: $radius-sm;
+        @include focus-ring;
+
+        &__name {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        &__accent {
+            background: $gradient;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
     }
 
     &__links {
         display: flex;
-        justify-content: space-evenly;
-        column-gap: 0.5rem;
-        color: $color;
+        gap: $space-1;
 
-        @media (width >=$small) {
-            column-gap: 1rem;
+        &__icon {
+            display: none;
+            width: 22px;
+            height: 22px;
         }
 
-        a {
-            border-radius: 2rem;
-            padding: .5rem 1rem;
-            text-decoration: none;
-            color: inherit;
-            transition: all .2s ease-in-out;
-            font-weight: 600;
-
-            &:hover {
-                font-weight: 800;
-                color: $background;
-                background: $spotify-primary;
+        // Desktop: the logo already links home.
+        @media (width >= $medium) {
+            .mobileOnly {
+                display: none;
             }
         }
 
-        .active {
-            font-weight: 800;
-            color: $background;
-            background: $spotify-primary;
+        // Phones: fixed bottom tab bar, within thumb reach.
+        @media (width < $medium) {
+            position: fixed;
+            inset: auto 0 0 0;
+            z-index: 20;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+            gap: 0;
+            padding: $space-1 $space-2 calc(#{$space-1} + env(safe-area-inset-bottom));
+            background: rgba($bg, 0.88);
+            backdrop-filter: saturate(160%) blur(14px);
+            -webkit-backdrop-filter: saturate(160%) blur(14px);
+            border-top: 1px solid rgba($border, 0.8);
+
+            a {
+                display: flex;
+                flex-flow: column;
+                align-items: center;
+                gap: 2px;
+                padding: $space-2 0;
+                font-size: 11px;
+                white-space: nowrap;
+                border-radius: $radius-md;
+            }
+
+            &__icon {
+                display: block;
+            }
+
+            .active,
+            .active:hover {
+                background: none;
+                box-shadow: none;
+                color: $primary-light;
+            }
+        }
+
+        a {
+            padding: $space-2 $space-4;
+            border-radius: $radius-pill;
+            text-decoration: none;
+            color: $text-muted;
+            font-weight: 700;
+            font-size: 15px;
+            transition: color $base $ease, background-color $base $ease;
+            @include focus-ring;
+
+            &:hover {
+                color: $text;
+                background: $surface-2;
+            }
+        }
+
+        .active,
+        .active:hover {
+            color: #fff;
+            background: rgba($primary, 0.22);
+            box-shadow: inset 0 0 0 1px rgba($primary, 0.55);
         }
     }
 
     &__user {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 1rem;
-        padding: 0 .5rem;
-        font-weight: bold;
-        cursor: pointer;
         position: relative;
 
-        &__logout {
-            color: $spotify-primary;
+        &__button {
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 0 2px $border;
+            transition: box-shadow $base $ease;
+            @include focus-ring;
 
-            @media (width >=$small) {
-                color: $color;
+            &:hover,
+            &[aria-expanded='true'] {
+                box-shadow: 0 0 0 2px $primary;
             }
         }
 
         &__image {
-            display: block;
+            width: 40px;
+            height: 40px;
             border-radius: 50%;
+            object-fit: cover;
+        }
+
+        &__initial {
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: $gradient;
+            color: #fff;
+            font-weight: 800;
         }
 
         &__menu {
-            width: 200px;
-            display: flex;
-            flex-direction: column;
-            row-gap: 5px;
-            padding: 5px;
-            background: rgb(55, 55, 55);
             position: absolute;
             right: 0;
-            bottom: 0;
-            transform: translateY(calc(100% + 10px));
+            top: calc(100% + #{$space-2});
+            min-width: 200px;
+            display: flex;
+            flex-flow: column;
+            padding: $space-2;
+            @include surface-card;
+            box-shadow: $shadow-lg;
+            animation: menu-in $base $ease;
 
-            &::before {
-                content: '';
-                position: absolute;
-                top: -10px;
-                right: 17px;
-                width: 0;
-                height: 0;
-                border-left: 10px solid transparent;
-                border-right: 10px solid transparent;
-
-                border-bottom: 10px solid rgb(55, 55, 55);
+            &__name {
+                padding: $space-2 $space-3;
+                font-weight: 800;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
             }
 
             &__item {
+                display: block;
+                width: 100%;
+                padding: $space-2 $space-3;
+                border-radius: $radius-sm;
+                text-align: left;
                 text-decoration: none;
-                padding: 5px 10px;
+                color: $text-muted;
+                font-weight: 600;
                 cursor: pointer;
-                color: white;
-                transition: background, color 0.2s ease-in-out;
+                transition: background-color $fast $ease, color $fast $ease;
+                @include focus-ring;
 
                 &:hover {
-                    background: rgb(75, 75, 75);
-                    color: $spotify-primary;
+                    background: $surface-2;
+                    color: $text;
                 }
             }
 
             &__br {
-                width: 100%;
                 height: 1px;
-                background: #999;
+                margin: $space-1 0;
+                background: $border;
             }
         }
+    }
+}
+
+@keyframes menu-in {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
     }
 }

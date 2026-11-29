@@ -1,0 +1,94 @@
+.about {
+    display: flex;
+    flex-flow: column;
+    gap: $space-5;
+
+    &__head {
+        display: flex;
+        flex-flow: column;
+        gap: $space-1;
+    }
+
+    &__eyebrow {
+        @include caption;
+        color: $primary-light;
+    }
+
+    &__header {
+        @include page-title;
+    }
+
+    &__sub {
+        color: $text-muted;
+    }
+
+    &__grid {
+        display: grid;
+        gap: $space-4;
+
+        @media (width >= $medium) {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    &__card {
+        @include surface-card;
+        border-radius: $radius-lg;
+        padding: $space-5;
+        display: flex;
+        flex-flow: column;
+        gap: $space-2;
+
+        &__title {
+            @include section-title;
+        }
+
+        &__body {
+            color: $text-muted;
+            line-height: 1.6;
+        }
+    }
+
+    &__author {
+        @include surface-card;
+        border-radius: $radius-lg;
+        padding: $space-5;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: $space-4;
+        background: radial-gradient(circle at 100% 0%, rgba($primary, 0.16), transparent 60%), $surface;
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $space-3;
+    }
+
+    &__primary {
+        @include button-primary;
+    }
+
+    &__secondary {
+        @include button-secondary;
+    }
+
+    &__content {
+        display: block;
+
+        &__list {
+            display: flex;
+            flex-direction: column;
+            gap: $space-5;
+        }
+    }
+
+    &__empty {
+        @include surface-card;
+        padding: $space-6;
+        text-align: center;
+        color: $text-muted;
+    }
+}

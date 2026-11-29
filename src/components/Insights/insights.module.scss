@@ -1,0 +1,112 @@
+.insights {
+    @include collapsible-card;
+
+    &__note {
+        font-size: 12px;
+        font-weight: 600;
+        color: $text-faint;
+    }
+
+    &__body {
+        display: grid;
+        gap: $space-5;
+        padding: 0 $space-5 $space-5;
+    }
+
+    &__wide {
+        grid-column: span 2;
+
+        @media (width < $small) {
+            grid-column: 1 / -1;
+        }
+    }
+
+    &__name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: $space-3;
+
+        div {
+            display: flex;
+            flex-flow: column;
+            gap: $space-1;
+            padding: $space-3 $space-4;
+            border-radius: $radius-md;
+            background: $surface-2;
+            min-width: 0;
+        }
+
+        dt {
+            @include caption;
+        }
+
+        dd {
+            font-weight: 800;
+            font-size: 18px;
+            font-variant-numeric: tabular-nums;
+            display: flex;
+            flex-flow: column;
+            min-width: 0;
+
+            small {
+                font-weight: 600;
+                font-size: 13px;
+                color: $text-muted;
+            }
+        }
+    }
+}
+
+.decades {
+    display: grid;
+    gap: $space-3;
+
+    &__title {
+        @include caption;
+    }
+
+    &__list {
+        display: grid;
+        gap: $space-2;
+        list-style: none;
+    }
+
+    &__row {
+        display: grid;
+        grid-template-columns: 52px 1fr 44px;
+        align-items: center;
+        gap: $space-3;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__label {
+        font-weight: 700;
+        color: $text-muted;
+    }
+
+    &__track {
+        height: 10px;
+        border-radius: $radius-pill;
+        background: $surface-2;
+        overflow: hidden;
+    }
+
+    &__bar {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: $gradient;
+    }
+
+    &__value {
+        text-align: right;
+        font-size: 13px;
+        color: $text-muted;
+    }
+}

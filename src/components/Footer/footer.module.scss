@@ -1,4 +1,43 @@
 .footer {
-    margin: 2rem 0;
+    padding: $space-6 $space-4;
+    border-top: 1px solid $border;
     text-align: center;
+    color: $text-faint;
+    font-size: 14px;
+
+    display: flex;
+    flex-flow: column;
+    align-items: center;
+    gap: $space-3;
+
+    &__links {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: $space-2 $space-5;
+
+        a {
+            color: $text-muted;
+            text-decoration: none;
+            font-weight: 600;
+            border-radius: $radius-sm;
+            @include focus-ring;
+
+            &:hover {
+                color: $primary-light;
+            }
+        }
+    }
+
+    &__brand {
+        color: $text-muted;
+        font-weight: 700;
+    }
+}
+
+// Footer is the last thing on the page: keep it clear of the phone bottom tab bar.
+@media (width < $medium) {
+    .footer {
+        padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    }
 }

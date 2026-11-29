@@ -1,0 +1,82 @@
+:root {
+    --bg: #{$bg};
+    --surface: #{$surface};
+    --surface-2: #{$surface-2};
+    --border: #{$border};
+    --text: #{$text};
+    --text-muted: #{$text-muted};
+    --text-faint: #{$text-faint};
+    --primary: #{$primary};
+    --primary-light: #{$primary-light};
+    --primary-dark: #{$primary-dark};
+    --gradient: #{$gradient};
+    --success: #{$success};
+    --danger: #{$danger};
+    --warning: #{$warning};
+    --radius-sm: #{$radius-sm};
+    --radius-md: #{$radius-md};
+    --radius-lg: #{$radius-lg};
+    color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    min-height: 100dvh;
+    color: $text;
+    background:
+        radial-gradient(1200px 600px at 10% -10%, rgba($primary, 0.12), transparent 60%),
+        radial-gradient(900px 500px at 110% 10%, rgba($primary-dark, 0.08), transparent 60%),
+        $bg;
+    background-attachment: fixed;
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    border: none;
+    background: none;
+}
+
+a {
+    color: inherit;
+}
+
+img {
+    max-width: 100%;
+}
+
+:focus-visible {
+    outline: 2px solid $primary-light;
+    outline-offset: 3px;
+}
+
+::selection {
+    background: rgba($primary, 0.45);
+    color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

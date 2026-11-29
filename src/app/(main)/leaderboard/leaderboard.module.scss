@@ -1,0 +1,41 @@
+.stats {
+    display: flex;
+    flex-flow: column;
+    gap: $space-5;
+
+    &__head {
+        display: flex;
+        flex-flow: column;
+        gap: $space-1;
+    }
+
+    &__eyebrow {
+        @include caption;
+        color: $primary-light;
+    }
+
+    &__header {
+        @include page-title;
+    }
+
+    &__sub {
+        color: $text-muted;
+    }
+
+    &__content {
+        display: block;
+
+        &__list {
+            display: flex;
+            flex-direction: column;
+            gap: $space-5;
+        }
+    }
+
+    &__empty {
+        @include surface-card;
+        padding: $space-6;
+        text-align: center;
+        color: $text-muted;
+    }
+}

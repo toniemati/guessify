@@ -1,0 +1,38 @@
+.bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-3;
+    padding: calc(#{$space-3} + env(safe-area-inset-top)) max($space-4, env(safe-area-inset-right)) $space-3 max($space-4, env(safe-area-inset-left));
+    border-bottom: 1px solid $border;
+
+    &__brand {
+        display: flex;
+        align-items: center;
+        gap: $space-2;
+        font-size: 20px;
+        font-weight: 800;
+        color: $text;
+        text-decoration: none;
+        border-radius: $radius-sm;
+        @include focus-ring;
+    }
+
+    &__accent {
+        background: $gradient;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    &__login {
+        padding: $space-2 $space-4;
+        border-radius: $radius-pill;
+        background: $spotify-green;
+        color: #000;
+        font-weight: 800;
+        font-size: 14px;
+        text-decoration: none;
+        @include focus-ring;
+    }
+}

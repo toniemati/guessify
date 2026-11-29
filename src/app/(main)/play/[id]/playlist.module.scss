@@ -1,0 +1,134 @@
+.playlist {
+    display: flex;
+    flex-flow: column;
+    gap: $space-5;
+}
+
+.tracks {
+    @include collapsible-card;
+
+    &__note {
+        font-size: 12px;
+        font-weight: 600;
+        color: $text-faint;
+    }
+
+    &__body {
+        padding: 0 $space-5 $space-5;
+    }
+}
+
+.relogin {
+    display: flex;
+    flex-flow: column;
+    align-items: flex-start;
+    gap: $space-3;
+    padding: $space-5;
+    @include surface-card;
+    border-radius: $radius-lg;
+    color: $text-muted;
+
+    &__button {
+        @include button-primary;
+    }
+}
+
+// ---- Skeletons --------------------------------------------------------------------------
+
+.skeleton {
+    display: flex;
+    flex-flow: column;
+    gap: $space-5;
+
+    &__hero {
+        display: grid;
+        gap: $space-5;
+        align-items: end;
+
+        @media (width >= $medium) {
+            grid-template-columns: 240px 1fr;
+            gap: $space-6;
+        }
+    }
+
+    &__cover {
+        width: min(240px, 70vw);
+        aspect-ratio: 1;
+        border-radius: $radius-md;
+    }
+
+    &__lines {
+        display: flex;
+        flex-flow: column;
+        gap: $space-3;
+    }
+
+    &__panel {
+        height: 280px;
+        border-radius: $radius-lg;
+    }
+
+    &__bar {
+        height: 56px;
+        border-radius: $radius-lg;
+    }
+}
+
+.shimmer {
+    background: linear-gradient(90deg, $surface 0%, $surface-2 50%, $surface 100%) 0 0 / 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+.line {
+    height: 14px;
+    border-radius: $radius-pill;
+
+    &[data-w='sm'] { width: 30%; }
+    &[data-w='md'] { width: 55%; }
+    &[data-w='lg'] { width: 80%; height: 40px; border-radius: $radius-sm; }
+}
+
+@keyframes shimmer {
+    to { background-position: -200% 0; }
+}
+
+// "Playlist insights" + "Show tracks": stacked, full width (the track table needs the room).
+.panels {
+    display: flex;
+    flex-flow: column;
+    gap: $space-4;
+}
+
+// Top tracks time range switch.
+.range {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+
+    &__option {
+        padding: $space-2 $space-4;
+        border-radius: $radius-pill;
+        border: 1px solid $border;
+        color: $text-muted;
+        font-weight: 700;
+        font-size: 14px;
+        text-decoration: none;
+        transition: color $base $ease, background-color $base $ease, border-color $base $ease;
+        @include focus-ring;
+
+        &:hover {
+            color: $text;
+            background: $surface-2;
+        }
+
+        &[aria-current='page'] {
+            color: #fff;
+            background: rgba($primary, 0.22);
+            border-color: rgba($primary, 0.55);
+        }
+    }
+}

@@ -1,51 +1,93 @@
 .statsList {
     display: flex;
-    overflow: auto;
-    padding-bottom: 1rem;
-    scrollbar-width: thin;
+    flex-flow: column;
+    gap: $space-2;
+    list-style: none;
 
     &__item {
+        display: grid;
+        grid-template-columns: 40px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: $space-3;
+        padding: $space-3;
+        border-radius: $radius-md;
+        background: $surface-2;
+        border: 1px solid transparent;
+
+        &[data-rank='1'] {
+            border-color: rgba($primary, 0.6);
+            background: linear-gradient(90deg, rgba($primary, 0.2), $surface-2 70%);
+        }
+    }
+
+    &__rank {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: $surface;
+        color: $text-muted;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+
+        [data-rank='1'] & {
+            background: $gradient;
+            color: #fff;
+        }
+    }
+
+    &__main {
         display: flex;
-        flex-direction: column;
-        row-gap: 5px;
-        border-right: 1px dashed #333;
-        white-space: nowrap;
-        padding: 0 2rem;
+        flex-flow: column;
+        gap: 2px;
+        min-width: 0;
+    }
 
-        &:first-child {
-            padding-left: 0;
-        }
+    &__user {
+        display: flex;
+        align-items: center;
+        gap: $space-2;
+        min-width: 0;
+        font-weight: 700;
 
-        &:last-child {
-            padding-right: 0;
-        }
+        a {
+            text-decoration: none;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
 
-        &:last-child {
-            border-right: none;
-        }
-
-        &__user {
-            display: flex;
-            column-gap: 10px;
-            align-items: center;
-
-            a {
-                color: #fff;
-                text-decoration: none;
-                font-weight: 500;
-                transition: color 0.2s ease-in-out;
-
-                &:hover {
-                    color: $spotify-primary;
-                    text-decoration: underline;
-                }
+            &:hover {
+                color: $primary-light;
             }
         }
 
-        &__value {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: $spotify-primary;
+        img {
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+    }
+
+    &__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $space-1 $space-3;
+        font-size: 13px;
+        color: $text-muted;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__score {
+        font-size: 22px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+
+        small {
+            display: block;
+            @include caption;
+            font-size: 10px;
         }
     }
 }

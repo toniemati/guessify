@@ -1,60 +1,482 @@
 .game {
-    padding: 3rem 0;
+    position: relative;
     display: flex;
     flex-flow: column;
-    align-items: center;
-    row-gap: 2rem;
+    gap: $space-4;
+    width: 100%;
+    max-width: 860px;
+    margin: 0 auto;
 
-    &__round {
-        font-size: 28px;
-        font-weight: 600;
-    }
-
-    &__list {
+    &__failed {
+        @include surface-card;
         display: flex;
         flex-flow: column;
-        row-gap: 1rem;
-        max-width: calc(100% - 20px);
+        align-items: center;
+        gap: $space-4;
+        padding: $space-6;
+        text-align: center;
+        color: $text-muted;
+    }
 
-        &__bar {
-            width: 100%;
-            height: 15px;
-            border: 1px solid $spotify-primary;
-            border-radius: 5px;
-            overflow: hidden;
-            position: relative;
+    &__top {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr) auto;
+        align-items: center;
+        gap: $space-3;
+    }
 
-            &__color {
-                position: absolute;
-                right: 0;
-                height: 100%;
-                background: $spotify-primary;
-                transition: width 0.2s ease-in;
-            }
-        }
+    &__stat {
+        display: flex;
+        flex-flow: column;
+        gap: 2px;
+        padding: $space-2 $space-3;
+        @include surface-card;
 
-        &__item {
-            min-width: 200px;
-            max-width: 300px;
-            height: 50px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 25px;
-            background: $spotify-primary;
-            color: black;
-            font-size: 18px;
-            font-weight: 600;
-            border-radius: 10px;
-            cursor: pointer;
-            text-transform: uppercase;
-            user-select: none;
+        &[data-hot] {
+            border-color: rgba($warning, 0.6);
 
-            &__text {
-                overflow: hidden;
-                white-space: nowrap;
-                text-overflow: ellipsis;
+            .game__value {
+                color: $warning;
             }
         }
     }
+
+    &__label {
+        @include caption;
+        font-size: 10px;
+    }
+
+    &__value {
+        font-size: 22px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.1;
+
+        small {
+            font-size: 14px;
+            color: $text-faint;
+            font-weight: 700;
+        }
+    }
+
+    &__quit {
+        @include button-ghost;
+        min-height: 40px;
+        padding: 0 $space-3;
+    }
+
+    &__dots {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+        list-style: none;
+
+        li {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: $surface-2;
+            border: 1px solid $border;
+            transition: background-color $base $ease, box-shadow $base $ease;
+
+            &[data-state='hit'] {
+                background: $success;
+                border-color: $success;
+            }
+
+            &[data-state='miss'] {
+                background: $danger;
+                border-color: $danger;
+            }
+
+            &[data-state='current'] {
+                background: $primary-light;
+                border-color: $primary-light;
+                box-shadow: 0 0 0 3px rgba($primary, 0.35);
+            }
+        }
+    }
+
+    &__bar {
+        height: 10px;
+        border-radius: $radius-pill;
+        background: $surface-2;
+        overflow: hidden;
+
+        &__fill {
+            height: 100%;
+            transform-origin: left;
+            border-radius: inherit;
+            background: $gradient;
+            transition: background $slow $ease;
+
+            &[data-level='warn'] {
+                background: linear-gradient(90deg, $warning, #f59e0b);
+            }
+
+            &[data-level='danger'] {
+                background: linear-gradient(90deg, $danger, #ef4444);
+            }
+        }
+    }
+
+    &__stage {
+        display: grid;
+        place-items: center;
+        min-height: 104px;
+        padding: $space-3;
+        border-radius: $radius-lg;
+        background: radial-gradient(circle at 50% 0%, rgba($primary, 0.18), transparent 70%), $surface;
+        border: 1px solid $border;
+        transition: border-color $base $ease, background-color $base $ease;
+
+        &[data-result='correct'] {
+            border-color: $success;
+            background: rgba($success, 0.1);
+        }
+
+        &[data-result='wrong'] {
+            border-color: $danger;
+            background: rgba($danger, 0.1);
+        }
+    }
+
+    &__listening {
+        display: flex;
+        align-items: center;
+        gap: $space-3;
+        font-size: 20px;
+        font-weight: 800;
+    }
+
+    &__eq {
+        display: inline-flex;
+        align-items: flex-end;
+        gap: 3px;
+        height: 24px;
+
+        i {
+            width: 4px;
+            height: 30%;
+            border-radius: 2px;
+            background: $primary-light;
+        }
+
+        &[data-on] i {
+            animation: eq 0.9s $ease infinite alternate;
+
+            &:nth-child(2) { animation-delay: -0.6s; }
+            &:nth-child(3) { animation-delay: -0.3s; }
+            &:nth-child(4) { animation-delay: -0.75s; }
+            &:nth-child(5) { animation-delay: -0.45s; }
+        }
+    }
+
+    &__reveal {
+        display: flex;
+        align-items: center;
+        gap: $space-4;
+        width: 100%;
+        animation: rise 240ms $ease both;
+
+        &__art {
+            position: relative;
+            flex-shrink: 0;
+            width: 72px;
+            height: 72px;
+            border-radius: $radius-sm;
+            overflow: hidden;
+            background: $surface-2;
+            box-shadow: $shadow-md;
+
+            img {
+                object-fit: cover;
+            }
+        }
+
+        &__text {
+            display: flex;
+            flex-flow: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        &__status {
+            font-weight: 800;
+            font-size: 15px;
+
+            [data-result='correct'] & { color: $success; }
+            [data-result='wrong'] & { color: $danger; }
+        }
+
+        &__title {
+            font-size: 18px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        &__artist {
+            color: $text-muted;
+            font-size: 14px;
+        }
+
+        &__album {
+            color: $text-faint;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    // Hint: release year + blurred cover in place of the equalizer.
+    &__hintCard {
+        display: flex;
+        align-items: center;
+        gap: $space-4;
+        animation: rise 240ms $ease both;
+
+        &__art {
+            position: relative;
+            flex-shrink: 0;
+            width: 72px;
+            height: 72px;
+            border-radius: $radius-sm;
+            overflow: hidden;
+            background: $surface-2;
+
+            img {
+                object-fit: cover;
+                filter: blur(9px) saturate(1.2);
+                transform: scale(1.25);
+            }
+        }
+
+        &__text {
+            display: flex;
+            flex-flow: column;
+            gap: 2px;
+            text-align: left;
+        }
+
+        &__year {
+            font-size: 18px;
+            font-weight: 800;
+            color: $warning;
+        }
+    }
+
+    &__footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: $space-3 $space-5;
+    }
+
+    &__hintButton {
+        @include button-ghost;
+        min-height: 40px;
+        border: 1px solid $border;
+
+        small {
+            font-size: 12px;
+            color: $text-faint;
+            font-weight: 600;
+        }
+
+        &:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+    }
+
+    &__choices {
+        display: grid;
+        gap: $space-3;
+
+        @media (width >= $medium) {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    &__choice {
+        display: flex;
+        align-items: center;
+        gap: $space-4;
+        min-height: 72px;
+        padding: $space-3 $space-4;
+        text-align: left;
+        color: $text;
+        @include surface-card;
+        border-radius: $radius-lg;
+        cursor: pointer;
+        transition: transform $fast $ease, border-color $base $ease, background-color $base $ease, box-shadow $base $ease, opacity $base $ease;
+        @include focus-ring;
+
+        &:hover:not(:disabled) {
+            transform: translateY(-2px);
+            background: $surface-2;
+            border-color: rgba($primary, 0.7);
+            box-shadow: $glow;
+        }
+
+        &:disabled {
+            cursor: default;
+        }
+
+        &__key {
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            border-radius: $radius-sm;
+            background: rgba($primary, 0.18);
+            color: $primary-light;
+            font-weight: 800;
+        }
+
+        &__text {
+            display: flex;
+            flex-flow: column;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        &__title {
+            font-size: 16px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        &__artist {
+            font-size: 13px;
+            color: $text-muted;
+            overflow-wrap: anywhere;
+        }
+
+        &[data-state='correct'] {
+            border-color: $success;
+            background: rgba($success, 0.14);
+            box-shadow: 0 0 0 1px $success;
+
+            .game__choice__key {
+                background: $success;
+                color: $bg;
+            }
+        }
+
+        &[data-state='wrong'] {
+            border-color: $danger;
+            background: rgba($danger, 0.14);
+            box-shadow: 0 0 0 1px $danger;
+            animation: shake 300ms $ease;
+
+            .game__choice__key {
+                background: $danger;
+                color: $bg;
+            }
+        }
+
+        &[data-state='dim'] {
+            opacity: 0.4;
+        }
+    }
+
+    &__hint {
+        text-align: center;
+        font-size: 13px;
+        color: $text-faint;
+
+        @media (hover: none) {
+            display: none;
+        }
+
+        kbd {
+            display: inline-block;
+            min-width: 20px;
+            padding: 0 4px;
+            border-radius: 4px;
+            border: 1px solid $border;
+            background: $surface-2;
+            color: $text-muted;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 700;
+        }
+    }
+
+    &__confirm {
+        position: fixed;
+        inset: 0;
+        z-index: 70;
+        display: grid;
+        place-items: center;
+        padding: $space-4;
+        background: rgba($bg, 0.7);
+        backdrop-filter: blur(6px);
+
+        &__box {
+            display: flex;
+            flex-flow: column;
+            gap: $space-3;
+            width: min(380px, 100%);
+            padding: $space-5;
+            @include surface-card;
+            border-radius: $radius-lg;
+            box-shadow: $shadow-lg;
+
+            h2 {
+                @include section-title;
+            }
+
+            p {
+                color: $text-muted;
+            }
+        }
+
+        &__buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: $space-2;
+            margin-top: $space-2;
+        }
+    }
+
+    &__secondary {
+        @include button-secondary;
+    }
+
+    &__danger {
+        @include button-base;
+        background: $danger;
+        color: $bg;
+
+        &:hover {
+            filter: brightness(1.08);
+        }
+    }
+}
+
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@keyframes shake {
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+}
+
+@keyframes eq {
+    from { height: 20%; }
+    to { height: 100%; }
+}
+
+@keyframes rise {
+    from { opacity: 0; transform: translateY(6px); }
 }

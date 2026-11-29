@@ -1,30 +1,53 @@
 .beforeStart {
-    width: 100vw;
-    height: 100vh;
-    background: hsla(0, 0%, 20%, 75%);
-    color: $spotify-primary;
     position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 2;
+    inset: 0;
+    z-index: 50;
     display: grid;
     place-items: center;
-    font-size: 100px;
+    background: rgba($bg, 0.82);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+
+    &__inner {
+        display: flex;
+        flex-flow: column;
+        align-items: center;
+        gap: $space-4;
+    }
+
+    &__label {
+        @include caption;
+        color: $primary-light;
+        font-size: 14px;
+    }
 
     &__text {
-        position: absolute;
-        animation: 1s infinite inout;
+        font-size: clamp(120px, 30vw, 220px);
+        font-weight: 800;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        background: $gradient;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: pop 1s $ease both;
     }
 }
 
-@keyframes inout {
-    from {
-        transform: translateX(100%);
-        left: 100%;
+@keyframes pop {
+    0% {
+        transform: scale(1.6);
+        opacity: 0;
     }
-
-    to {
-        transform: translateX(-100%);
-        left: 0%;
+    25% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    85% {
+        opacity: 1;
+    }
+    100% {
+        transform: scale(0.85);
+        opacity: 0;
     }
 }

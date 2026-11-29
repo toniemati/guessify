@@ -1,177 +1,119 @@
-import { Track } from '@/pages/playlist/[id]';
+import type { PlayableTrack } from '@/lib/types';
 import Image from 'next/image';
-import Link from 'next/link';
 import { Fragment } from 'react';
-import Loading from '../Loading/Loading';
 import styles from './trackslist.module.scss';
 
-const TracksList = ({ playlistTracks, addedByUsers, collaborative }: {
-    playlistTracks: Track[];
-    addedByUsers: { [key: string]: SpotifyApi.UserProfileResponse }
+export type AddedByUser = { name: string; image: string | null };
+
+const formatTime = (ms: number) => {
+    const total = Math.floor(ms / 1000);
+    return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+};
+
+const dateFormat = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+
+// Top tracks have no "added" date (''), and Intl throws a RangeError on an invalid Date.
+const formatDate = (iso: string) => {
+    const date = new Date(iso);
+    return iso && !Number.isNaN(date.getTime()) ? dateFormat.format(date) : '–';
+};
+
+const ExternalLink = (props: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
+    <a target="_blank" rel="noopener noreferrer" {...props} />
+);
+
+const cx = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ');
+
+const TracksList = ({ tracks, addedByUsers, collaborative }: {
+    tracks: PlayableTrack[];
+    addedByUsers: Record<string, AddedByUser>;
     collaborative: boolean;
 }) => {
-    const formatTime = (ms: number): string => {
-        let seconds = Math.floor(ms / 1000);
-        let minutes = Math.floor(seconds / 60);
+    if (!tracks.length) return <p className={styles.empty}>No playable tracks in this playlist.</p>;
 
-        seconds = seconds % 60;
+    const rowClass = cx(styles.row, collaborative && styles.collab);
 
-        let finalSeconds = seconds.toString();
-
-        if (seconds < 10) {
-            finalSeconds = `0${seconds}`;
-        }
-
-        return `${minutes}:${finalSeconds}`;
-    }
-
-    return playlistTracks.length ? (
-        <div
-            className={[
-                styles.tracksList,
-                collaborative ? styles.tracksList__collaborative : null
-            ].join(' ')}
-        >
-            <div className={[styles.col, styles.col__header, styles.hide__mobile, styles.col__nr].join(' ')}>
-                #
-            </div>
-
-            <div className={[styles.col, styles.col__header, styles.hide__mobile].join(' ')}>
-                Title
-            </div>
-
-            <div className={[styles.col, styles.col__header, styles.hide__mobile].join(' ')}>
-                Album
-            </div>
-
-            {collaborative ? (
-                <div className={[styles.col, styles.col__header, styles.hide__mobile].join(' ')}>
-                    Added by
+    return (
+        <div className={styles.section}>
+            <div className={styles.table} role="table" aria-label="Playable tracks">
+                <div className={cx(rowClass, styles.head)} role="row">
+                    <span className={styles.nr} role="columnheader">#</span>
+                    <span role="columnheader">Title</span>
+                    <span role="columnheader">Album</span>
+                    {collaborative ? <span role="columnheader">Added by</span> : null}
+                    <span role="columnheader">Date added</span>
+                    <span className={styles.num} role="columnheader">Time</span>
                 </div>
-            ) : null}
 
-            <div className={[styles.col, styles.col__header, styles.hide__mobile].join(' ')}>
-                Date added
-            </div>
+                <div className={styles.body} role="rowgroup">
+                    {tracks.map((track, idx) => {
+                        const addedBy = track.addedBy ? addedByUsers[track.addedBy.id] : undefined;
+                        const addedByName = addedBy?.name ?? track.addedBy?.id ?? '';
 
-            <div className={[styles.col, styles.col__header, styles.hide__mobile].join(' ')}>
-                Duration
-            </div>
+                        return (
+                            <div key={track.id} className={rowClass} role="row">
+                                <span className={cx(styles.nr, styles.desktop)} role="cell">{idx + 1}</span>
 
-            {playlistTracks.map((track, idx) => (
-                <Fragment key={track.track.id}>
-                    <div className={[styles.col, styles.col__item, styles.hide__mobile, styles.col__nr].join(' ')}>
-                        {idx + 1}
-                    </div>
-
-                    <div className={[styles.col, styles.col__item].join(' ')}>
-                        <div className={styles.item__track}>
-                            <Image
-                                src={track.track.album.images[0].url}
-                                alt={track.track.album.name}
-                                width={40}
-                                height={40}
-                                className={styles.track__img}
-                                loading='lazy'
-                            />
-
-                            <div className={styles.track__info}>
-                                <Link
-                                    href={track.track.external_urls.spotify}
-                                    target='_blank'
-                                    className={[styles.link, styles.info__name].join(' ')}
-                                    title={track.track.name}
-                                >
-                                    {track.track.name}
-                                </Link>
-
-                                <div
-                                    className={styles.info__artists}
-                                    title={track.track.artists.map(artist => artist.name).join(', ')}
-                                >
-                                    {track.track.explicit ? (
-                                        <>
-                                            <span className={styles.explicit} title='Explicit'>E</span>
-                                            &nbsp;
-                                        </>
+                                <div className={styles.track} role="cell">
+                                    {track.album.image ? (
+                                        <Image src={track.album.image} alt="" width={40} height={40} className={styles.track__img} />
                                     ) : null}
 
-                                    <div>
-                                        {track.track.artists.map((artist, idx) => (
-                                            <Fragment key={artist.id}>
-                                                <Link
-                                                    href={artist.external_urls.spotify}
-                                                    target='_blank'
-                                                    className={styles.link}
-                                                >
-                                                    {artist.name}
-                                                </Link>
+                                    <div className={styles.track__info}>
+                                        <ExternalLink href={track.url} className={cx(styles.link, styles.track__name, styles.ellipsis)} title={track.name}>
+                                            {track.name}
+                                        </ExternalLink>
 
-                                                {idx !== track.track.artists.length - 1 ? ', ' : null}
-                                            </Fragment>
-                                        ))}
+                                        <div className={styles.track__artists}>
+                                            {track.explicit ? <span className={styles.explicit} title="Explicit">E</span> : null}
+                                            <span className={styles.ellipsis} title={track.artists.map((a) => a.name).join(', ')}>
+                                                {track.artists.map((artist, i) => (
+                                                    <Fragment key={artist.id ?? i}>
+                                                        <ExternalLink href={artist.url} className={styles.link}>
+                                                            {artist.name}
+                                                        </ExternalLink>
+                                                        {i !== track.artists.length - 1 ? ', ' : null}
+                                                    </Fragment>
+                                                ))}
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
 
-                    <div className={[styles.col, styles.col__item, styles.hide__mobile].join(' ')}>
-                        <Link
-                            href={track.track.album.external_urls.spotify}
-                            target='_blank'
-                            className={[styles.link, styles.link__album].join(' ')}
-                            title={track.track.album.name}
-                        >
-                            {track.track.album.name}
-                        </Link>
-                    </div>
-
-                    {collaborative ? (
-                        <div className={[styles.col, styles.col__item, styles.hide__mobile].join(' ')}>
-                            <Link
-                                href={track.added_by.external_urls.spotify}
-                                target='_blank'
-                                title={addedByUsers[track.added_by.id]?.display_name ?? track.added_by.id}
-                                className={[
-                                    styles.item__addedBy,
-                                    styles.link].join(' ')}
-                            >
-                                <Image
-                                    // @ts-ignore
-                                    src={addedByUsers[track.added_by.id]?.images[0]?.url ?? 'https://www.pngitem.com/pimgs/m/30-307416_profile-icon-png-image-free-download-searchpng-employee.png'}
-                                    alt={addedByUsers[track.added_by.id]?.display_name ?? track.added_by.id}
-                                    width={30}
-                                    height={30}
-                                    loading='lazy'
-                                    style={{
-                                        borderRadius: '50%'
-                                    }}
-                                />
-
-                                <span className={styles.link__user}>
-                                    {addedByUsers[track.added_by.id]?.display_name}
+                                <span className={cx(styles.desktop, styles.ellipsis)} role="cell">
+                                    <ExternalLink href={track.album.url} className={styles.link} title={track.album.name}>
+                                        {track.album.name}
+                                    </ExternalLink>
                                 </span>
-                            </Link>
 
-                        </div>
-                    ) : null}
+                                {collaborative ? (
+                                    <span className={styles.desktop} role="cell">
+                                        {track.addedBy ? (
+                                            <ExternalLink href={track.addedBy.url} title={addedByName} className={cx(styles.addedBy, styles.link)}>
+                                                {addedBy?.image ? (
+                                                    <Image src={addedBy.image} alt="" width={24} height={24} />
+                                                ) : (
+                                                    <span className={styles.avatar}>{addedByName.charAt(0).toUpperCase()}</span>
+                                                )}
+                                                <span className={styles.ellipsis}>{addedByName}</span>
+                                            </ExternalLink>
+                                        ) : null}
+                                    </span>
+                                ) : null}
 
-                    <div className={[styles.col, styles.col__item, styles.hide__mobile].join(' ')}>
-                        <div style={{ minWidth: 100 }}>
+                                <span className={cx(styles.desktop, styles.num)} role="cell" style={{ textAlign: 'left' }}>
+                                    {formatDate(track.addedAt)}
+                                </span>
 
-                            {(new Date(track.added_at)).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
-                        </div>
-                    </div>
-
-                    <div className={[styles.col, styles.col__item, styles.hide__mobile].join(' ')}>
-                        {formatTime(track.track.duration_ms)}
-                    </div>
-
-                </Fragment>
-            ))}
+                                <span className={cx(styles.num, styles.desktop)} role="cell">{formatTime(track.durationMs)}</span>
+                                <span className={styles.mobileDuration} aria-hidden>{formatTime(track.durationMs)}</span>
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
         </div>
-    ) : <Loading />
-}
+    );
+};
 
 export default TracksList;

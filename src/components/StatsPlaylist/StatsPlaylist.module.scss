@@ -1,48 +1,57 @@
 .statsPlaylist {
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    row-gap: 1rem;
-    border-radius: 1rem;
-    box-shadow: 0px 0px 20px 1px rgb(56, 56, 56);
+    display: grid;
+    gap: $space-5;
+    padding: $space-5;
+    @include surface-card;
+    border-radius: $radius-lg;
+
+    @media (width >= $medium) {
+        grid-template-columns: 200px minmax(0, 1fr);
+        align-items: start;
+    }
+
+    &__side {
+        display: flex;
+        flex-flow: column;
+        gap: $space-3;
+    }
+
+    &__cover {
+        width: 100%;
+        max-width: 200px;
+        height: auto;
+        aspect-ratio: 1;
+        object-fit: cover;
+        border-radius: $radius-md;
+        box-shadow: $shadow-md;
+    }
 
     &__playlistTitle {
-        color: #fff;
+        @include section-title;
         text-decoration: none;
-        font-size: 1.2rem;
-        font-weight: 800;
-        transition: color 0.2 ease-in-out;
+        border-radius: 4px;
+        @include focus-ring;
 
         &:hover {
-            color: $spotify-primary;
-            text-decoration: underline;
-        }
-
-        @media (width < $large) {
-            text-align: center;
+            color: $primary-light;
         }
     }
 
-    &__box {
-        display: flex;
-        align-items: center;
-        gap: 2rem;
-
-        @media (width < $large) {
-            flex-direction: column;
-            align-items: flex-start;
-        }
-
-        &__left {
-            max-width: 200px;
-            display: flex;
-            flex-direction: column;
-            row-gap: 0.5rem;
-
-            @media (width < $large) {
-                margin: 0 auto;
-            }
-        }
+    &__play {
+        @include button-secondary;
+        min-height: 36px;
+        padding: 0 $space-4;
+        font-size: 14px;
+        width: fit-content;
     }
+}
 
+.statsPlaylist__libraryCover {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 200px;
+    aspect-ratio: 1;
+    border-radius: $radius-md;
+    overflow: hidden;
 }

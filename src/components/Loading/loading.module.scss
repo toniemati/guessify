@@ -2,22 +2,23 @@
     width: 100%;
     display: grid;
     place-items: center;
-    padding: 2rem;
+    padding: $space-7 $space-4;
 }
 
 .loader {
-    width: 50px;
+    width: 48px;
     aspect-ratio: 1;
     border-radius: 50%;
     background:
-        radial-gradient(farthest-side, $spotify-primary 94%, #0000) top/8px 8px no-repeat,
-        conic-gradient(#0000 30%, $spotify-primary);
+        radial-gradient(farthest-side, $primary-light 94%, #0000) top/8px 8px no-repeat,
+        conic-gradient(#0000 30%, $primary);
     -webkit-mask: radial-gradient(farthest-side, #0000 calc(100% - 8px), #000 0);
-    animation: l13 1s infinite linear;
+    mask: radial-gradient(farthest-side, #0000 calc(100% - 8px), #000 0);
+    animation: spin 0.9s infinite linear;
 }
 
-@keyframes l13 {
+@keyframes spin {
     100% {
-        transform: rotate(1turn)
+        transform: rotate(1turn);
     }
 }

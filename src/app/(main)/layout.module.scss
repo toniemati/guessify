@@ -1,0 +1,11 @@
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: $space-5 $space-4 $space-7;
+    min-height: calc(100dvh - 160px);
+
+    @media (width >= $small) {
+        padding: $space-6 $space-6 $space-7;
+    }
+}
+

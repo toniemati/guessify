@@ -1,0 +1,219 @@
+.page {
+    display: flex;
+    flex-flow: column;
+    gap: $space-6;
+}
+
+.head {
+    display: flex;
+    flex-flow: column;
+    gap: $space-1;
+}
+
+.eyebrow {
+    @include caption;
+    color: $primary-light;
+}
+
+.title {
+    @include page-title;
+}
+
+.sub {
+    color: $text-muted;
+}
+
+.layout {
+    display: grid;
+    gap: $space-5;
+    align-items: start;
+
+    @media (width >= $large) {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+}
+
+.form {
+    @include surface-card;
+    border-radius: $radius-lg;
+    padding: $space-5;
+    display: flex;
+    flex-flow: column;
+    gap: $space-4;
+
+    &__notice {
+        padding: $space-3 $space-4;
+        border-radius: $radius-md;
+        background: rgba($warning, 0.1);
+        border: 1px solid rgba($warning, 0.35);
+        color: $text;
+        font-size: 14px;
+    }
+
+    &__error {
+        color: $danger;
+        font-size: 14px;
+    }
+}
+
+.row {
+    display: grid;
+    gap: $space-4;
+
+    @media (width >= $small) {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.field {
+    display: flex;
+    flex-flow: column;
+    gap: $space-2;
+    min-width: 0;
+
+    &__label {
+        @include caption;
+        padding: 0;
+    }
+
+    &__error {
+        color: $danger;
+        font-size: 13px;
+    }
+
+    input,
+    textarea {
+        width: 100%;
+        font: inherit;
+        color: $text;
+        background: $surface-2;
+        border: 1px solid $border;
+        border-radius: $radius-md;
+        padding: $space-3 $space-4;
+        transition: border-color $base $ease;
+
+        &:focus-visible {
+            outline: none;
+            border-color: $primary;
+            box-shadow: 0 0 0 3px rgba($primary, 0.25);
+        }
+
+        &[aria-invalid='true'] {
+            border-color: $danger;
+        }
+    }
+
+    textarea {
+        resize: vertical;
+        min-height: 140px;
+    }
+}
+
+.topics {
+    border: none;
+    display: flex;
+    flex-flow: column;
+    gap: $space-2;
+    min-width: 0;
+
+    &__list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: $space-2;
+    }
+}
+
+.topic {
+    cursor: pointer;
+
+    input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    span {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 0 $space-4;
+        border-radius: $radius-pill;
+        border: 1px solid $border;
+        color: $text-muted;
+        font-weight: 700;
+        font-size: 14px;
+        transition: border-color $base $ease, color $base $ease, background-color $base $ease;
+    }
+
+    &:hover span {
+        color: $text;
+        border-color: rgba($primary, 0.5);
+    }
+
+    input:checked + span {
+        color: #fff;
+        background: rgba($primary, 0.22);
+        border-color: rgba($primary, 0.6);
+    }
+
+    input:focus-visible + span {
+        outline: 2px solid $primary-light;
+        outline-offset: 3px;
+    }
+}
+
+.honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.submit {
+    @include button-primary;
+    align-self: flex-start;
+
+    @media (width < $small) {
+        align-self: stretch;
+    }
+}
+
+.sent {
+    @include surface-card;
+    border-radius: $radius-lg;
+    padding: $space-6;
+    display: flex;
+    flex-flow: column;
+    gap: $space-2;
+    border-color: rgba($success, 0.4);
+
+    &__title {
+        @include section-title;
+        color: $success;
+    }
+}
+
+.aside {
+    @include surface-card;
+    border-radius: $radius-lg;
+    padding: $space-5;
+    display: flex;
+    flex-flow: column;
+    gap: $space-3;
+
+    &__title {
+        @include section-title;
+    }
+
+    &__link {
+        @include button-secondary;
+        align-self: flex-start;
+    }
+
+    &__note {
+        color: $text-muted;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+}
