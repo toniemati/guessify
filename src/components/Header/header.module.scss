@@ -80,10 +80,8 @@
             grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
             gap: 0;
             padding: $space-1 $space-2 calc(#{$space-1} + env(safe-area-inset-bottom));
-            background: rgba($bg, 0.88);
-            backdrop-filter: saturate(160%) blur(14px);
-            -webkit-backdrop-filter: saturate(160%) blur(14px);
-            border-top: 1px solid rgba($border, 0.8);
+            background: $bg;
+            border-top: 1px solid $border;
 
             a {
                 display: flex;
@@ -94,14 +92,23 @@
                 font-size: 11px;
                 white-space: nowrap;
                 border-radius: $radius-md;
+
+                &:focus-visible {
+                    outline-offset: -2px;
+                }
+
+                &:hover {
+                    background: none;
+                }
             }
 
             &__icon {
                 display: block;
             }
 
-            .active,
-            .active:hover {
+            // Beats the desktop pill below: phones show only a colour change.
+            a.active,
+            a.active:hover {
                 background: none;
                 box-shadow: none;
                 color: $primary-light;
