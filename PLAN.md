@@ -91,7 +91,7 @@ Data w tabeli dla Top tracks, nieobsłużony błąd sieci przy refreshu, restart
 
 ### Do zrobienia
 - [x] Testy na żywo + widok telefonu (2026-11-29)
-- [ ] Podmienić placeholdery na stronie About na docelowe teksty
+- [x] Teksty na stronie About (do ewentualnej korekty: „Why I made it” i zdanie o autorze)
 - [x] Commit na branchu `guessify-rewrite` + push (2026-11-29)
 - [x] Repo (`toniemati/guessify`), remote i `package.json` przemianowane na guessify
 - [ ] Mobile: rozważyć tryb Spotify Connect (gra steruje aplikacją Spotify na telefonie)
