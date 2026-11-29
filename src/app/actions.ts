@@ -2,7 +2,7 @@
 
 import { sql } from '@/lib/db';
 import { env } from '@/lib/env';
-import { getMe, spotifyWrite } from '@/lib/spotify';
+import { getMe, searchCatalog, spotifyWrite, type CatalogHit } from '@/lib/spotify';
 import {
     CHOICES_PER_ROUND,
     DIFFICULTIES,
@@ -125,4 +125,19 @@ export async function saveMissedPlaylist(sourceName: string, trackIds: string[])
     if (!added.ok) return added;
 
     return { ok: true, url: created.data.external_urls.spotify };
+}
+
+export type CatalogSearchResult = { ok: true; artists: CatalogHit[]; albums: CatalogHit[] } | { ok: false };
+
+/** Home page search: artists and albums/EPs to play from. */
+export async function searchArtistsAndAlbums(query: string): Promise<CatalogSearchResult> {
+    const q = String(query ?? '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 100);
+    if (q.length < 2) return { ok: true, artists: [], albums: [] };
+
+    try {
+        return { ok: true, ...(await searchCatalog(q)) };
+    } catch {
+        // 429 (rate limit) or a Spotify outage: the UI shows a retry message.
+        return { ok: false };
+    }
 }

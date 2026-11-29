@@ -1,9 +1,6 @@
-import GameLauncher from '@/components/GameLauncher/GameLauncher';
-import Insights from '@/components/Insights/Insights';
 import LikedCover, { type LibraryKind } from '@/components/LikedCover/LikedCover';
 import PlaylistDetails, { type SourceHero } from '@/components/PlaylistDetails/PlaylistDetails';
-import TracksList, { type AddedByUser } from '@/components/TracksList/TracksList';
-import { getInsights } from '@/lib/insights';
+import { type AddedByUser } from '@/components/TracksList/TracksList';
 import {
     getLikedTracks,
     getMe,
@@ -22,14 +19,13 @@ import {
     RECENT_ID,
     TOP_ID,
     TOP_RANGES,
-    toGameTrack,
-    type PlayableTrack,
     type TopRange,
 } from '@/lib/types';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import Playable from '../Playable';
 import { SetupSkeleton } from './loading';
 import styles from './playlist.module.scss';
 
@@ -195,42 +191,6 @@ async function LibraryPage({ kind, range }: { kind: LibraryKind; range: TopRange
                     </a>
                 </div>
             )}
-        </>
-    );
-}
-
-function Playable({ sourceId, name, tracks, me, addedByUsers, collaborative }: {
-    sourceId: string;
-    name: string;
-    tracks: PlayableTrack[];
-    me: SpotifyApi.CurrentUsersProfileResponse;
-    addedByUsers: Record<string, AddedByUser>;
-    collaborative: boolean;
-}) {
-    // `product` is missing only if the token lacks user-read-private; don't block in that case.
-    const premium = me.product === undefined || me.product === 'premium';
-    const insights = getInsights(tracks, collaborative);
-
-    return (
-        <>
-            <GameLauncher sourceId={sourceId} sourceName={name} tracks={tracks.map(toGameTrack)} premium={premium} />
-
-            <div className={styles.panels}>
-                {tracks.length ? (
-                    <Insights data={insights} adderName={insights.topAdder ? addedByUsers[insights.topAdder.id]?.name : undefined} />
-                ) : null}
-
-                {/* Collapsed by default: the list would spoil the answers. */}
-                <details className={styles.tracks}>
-                    <summary>
-                        <span>Show tracks ({tracks.length})</span>
-                        <span className={styles.tracks__note}>contains spoilers</span>
-                    </summary>
-                    <div className={styles.tracks__body}>
-                        <TracksList tracks={tracks} addedByUsers={addedByUsers} collaborative={collaborative} />
-                    </div>
-                </details>
-            </div>
         </>
     );
 }

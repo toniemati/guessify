@@ -35,7 +35,8 @@
 | Nawigacja | Desktop: menu po prawej obok avatara, bez „Home” (logo prowadzi do /). Telefon (<768px): dolny pasek z ikonami (Home, Leaderboard, How to play, About), safe-area. Contact tylko w stopce | Mniej miejsca u góry, w zasięgu kciuka |
 | Trasy | `/`, `/play/[id]`, `/play/liked`, `/play/top?range=short\|medium\|long`, `/play/recent`, `/leaderboard`, `/how-to-play` (publiczna), `/about`, `/contact`, `/login`. **`/auth` i `/api/auth/*` nie zmieniać** (redirect URI w Spotify) | Stare `/playlist/:id` i `/stats` przekierowane 308 |
 | Przebieg gry | Strona playlisty: hero → „Game setup” (trudność, głośność + test dźwięku, zapamiętane) → Play → odliczanie → gra na pełnym ekranie → podsumowanie. Pod spodem „Playlist insights”, a pod nim zwinięte „Show tracks” (spoilery) | Mniej kliknięć |
-| MIN_TRACKS | 16 (wcześniej 40) | 10 unikalnych odpowiedzi + wabiki; 40 blokowało większość playlist |
+| MIN_TRACKS | 10 (wcześniej 16, a jeszcze wcześniej 40) | 10 rund = 10 unikalnych odpowiedzi; wabiki z tej samej puli, więc album z 10 utworami wystarcza |
+| Artyści i albumy | Wyszukiwarka „Artists & albums” na stronie głównej (akcja `searchArtistsAndAlbums`, debounce). `/play/artist/[id]` (wszystkie utwory z albumów+singli, tylko z udziałem artysty, bez remiksów/sped up/live, deduplikacja po tytule; przełącznik trybu `?mode=`: „All songs” / „Only hits” = top 10 / „Include features” = też `appears_on` bez kompilacji, najnowsze, limit 200 wydań, własne wydania wygrywają) i `/play/album/[id]`. Pobieranie po 3 równolegle, 429 → jedno ponowienie wg Retry-After. Id w bazie: `artist-<id>`, `artist-<id>-hits`, `artist-<id>-feat`, `album-<id>` | Prośba użytkownika; bez nowych scope |
 | Scope | streaming, user-read-email, user-read-private (SDK, Premium), user-modify/read-playback-state, playlist-read-private/collaborative, user-library-read (Liked), user-top-read (Top), user-read-recently-played (Recent), user-library-modify (❤), playlist-modify-private (zapis niezgadniętych). Kolejne dodawać tylko z funkcją (np. user-follow-read → tryb „Jeden wykonawca”) | Tylko to, co używane |
 | Premium | Sprawdzane z `/me.product` przed grą (baner + zablokowany Play) | Jasny komunikat |
 | About / Contact | About: karty z **placeholderami** do podmiany. Contact: formularz (akcja serwerowa, walidacja, honeypot, limit 5/h, nadawca z sesji) → tabela `messages`; bez bazy wyłączony z komunikatem, link GitHub `toniemati`. E-maila autora nie publikujemy bez zgody | Zmyślone dane kontaktowe usunięte |
@@ -88,6 +89,7 @@ Data w tabeli dla Top tracks, nieobsłużony błąd sieci przy refreshu, restart
 - [x] Mobile: nagłówek w jednym wierszu, dolny pasek nawigacji, pełna szerokość Play (sprawdzone w trybie iPhone 16 przed dodaniem 4. zakładki)
 - [x] Poprawki z uwag: insights nad tracks (pełna szerokość), hover kart, tabela bez podwójnej ramki, długie nazwy artystów
 - [x] Code review high z poprawkami
+- [x] Tryby Artysta (wszystkie utwory / Only hits) i Album/EP + wyszukiwarka-combobox + „Include features” (2026-11-29; Drake 389 → 501 z featami, 2,8 s → 4,8 s; Yeat 272 → 341, 1,7 s → 3,2 s)
 
 ### Do zrobienia
 - [x] Testy na żywo + widok telefonu (2026-11-29)

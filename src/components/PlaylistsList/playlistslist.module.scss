@@ -12,7 +12,7 @@
 .wrap {
     display: flex;
     flex-flow: column;
-    gap: $space-4;
+    gap: $space-6;
 }
 
 .toolbar {
@@ -23,17 +23,20 @@
 }
 
 .search {
-    flex: 1 1 240px;
-    max-width: 420px;
-    min-height: 44px;
-    padding: 0 $space-4 0 40px;
+    flex: 0 1 260px;
+    min-width: 0;
+    min-height: 40px;
+    padding: 0 $space-3 0 36px;
     border-radius: $radius-pill;
     border: 1px solid $border;
     background:
         url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239a97a8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 14px 50% / 18px no-repeat,
         $surface;
+    background-position: 12px 50%, 0 0;
+    background-size: 16px, auto;
     color: $text;
     font: inherit;
+    font-size: 14px;
     transition: border-color $base $ease;
 
     &::placeholder {
@@ -76,5 +79,65 @@
     &__title {
         @include section-title;
         margin-right: auto;
+    }
+}
+
+// ---- Library: compact horizontal tiles -----------------------------------------------------
+
+.library {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: $space-3;
+
+    @media (width >= $medium) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: $space-4;
+    }
+}
+
+.tile {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    min-height: 80px;
+    padding: $space-3;
+    @include surface-card;
+    text-decoration: none;
+    transition: transform $fast $ease, border-color $base $ease, background-color $base $ease;
+    @include focus-ring;
+
+    &:hover {
+        transform: translateY(-2px);
+        border-color: rgba($primary, 0.5);
+        background: $surface-2;
+    }
+
+    &__icon {
+        position: relative;
+        flex: none;
+        width: 56px;
+        height: 56px;
+        overflow: hidden;
+        border-radius: $radius-sm;
+    }
+
+    &__text {
+        display: flex;
+        flex-flow: column;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    &__title {
+        font-weight: 700;
+        color: $text;
+    }
+
+    &__sub {
+        font-size: 13px;
+        color: $text-muted;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 }

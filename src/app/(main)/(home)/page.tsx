@@ -1,3 +1,4 @@
+import CatalogSearch from '@/components/CatalogSearch/CatalogSearch';
 import PlaylistGrid, { type LibraryCardData } from '@/components/PlaylistsList/PlaylistGrid';
 import { getLikedTotal, getMe, getMyPlaylists } from '@/lib/spotify';
 import { LIKED_ID, plainText, RECENT_ID, TOP_ID } from '@/lib/types';
@@ -48,10 +49,13 @@ export default async function Home() {
 
     return (
         <div className={styles.index}>
-            <div className={styles.index__head}>
-                <span className={styles.index__eyebrow}>{firstName ? `Hi, ${firstName}` : 'Pick a source'}</span>
-                <h1 className={styles.index__header}>What are we guessing today?</h1>
-                <p className={styles.index__sub}>Pick a playlist or something from your library, then name each song from a few seconds of audio.</p>
+            <div className={styles.hero}>
+                <div className={styles.index__head}>
+                    <span className={styles.index__eyebrow}>{firstName ? `Hi, ${firstName}` : 'Pick a source'}</span>
+                    <h1 className={styles.index__header}>What are we guessing today?</h1>
+                    <p className={styles.index__sub}>Search any artist or album, or pick from your library and playlists, then name each song from a few seconds of audio.</p>
+                </div>
+                <CatalogSearch />
             </div>
 
             {noPremium ? (

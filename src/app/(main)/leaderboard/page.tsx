@@ -1,9 +1,9 @@
 import StatsPlaylist, { type StatsUser } from '@/components/StatsPlaylist/StatsPlaylist';
 import { sql } from '@/lib/db';
 import { env } from '@/lib/env';
-import { getPlaylist, getUser } from '@/lib/spotify';
+import { getAlbum, getArtist, getPlaylist, getUser } from '@/lib/spotify';
 import type { LibraryKind } from '@/components/LikedCover/LikedCover';
-import { DIFFICULTIES, LIBRARY_SOURCES, type DifficultyKey, type GameDetails, type RoundStats } from '@/lib/types';
+import { ARTIST_MODES, catalogHref, DIFFICULTIES, LIBRARY_SOURCES, parseCatalogSourceId, type DifficultyKey, type GameDetails, type RoundStats } from '@/lib/types';
 import type { Metadata } from 'next';
 import styles from './leaderboard.module.scss';
 
@@ -63,6 +63,15 @@ export default async function Leaderboard() {
         if (library) {
             const kind: LibraryKind = id.startsWith('top') ? 'top' : (id as LibraryKind);
             return Promise.resolve({ id, name: library.name, image: null, href: library.href, kind });
+        }
+
+        const catalog = parseCatalogSourceId(id);
+        if (catalog) {
+            const href = catalogHref(catalog);
+            const info = catalog.kind === 'artist'
+                ? getArtist(catalog.id).then((a) => a && { id, name: a.name + ARTIST_MODES[catalog.mode].suffix, image: a.images?.[0]?.url ?? null, href })
+                : getAlbum(catalog.id).then((a) => a && { id, name: a.name, image: a.images?.[0]?.url ?? null, href });
+            return info.catch(() => null);
         }
 
         return getPlaylist(id)

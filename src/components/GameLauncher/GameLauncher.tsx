@@ -139,7 +139,7 @@ const GameLauncher = ({ sourceId, sourceName, tracks, premium }: {
     const disabledReason = !premium
         ? 'Spotify Premium is required to play.'
         : !enoughTracks
-            ? `This playlist needs at least ${MIN_TRACKS} playable tracks (it has ${tracks.length}).`
+            ? `You need at least ${MIN_TRACKS} playable songs to play (this has ${tracks.length}).`
             : player.error ?? (!player.ready ? 'Connecting to Spotify…' : null);
 
     return (

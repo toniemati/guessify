@@ -72,8 +72,34 @@ export const LIBRARY_SOURCES: Record<string, { name: string; href: string }> = {
 
 /** Real Spotify ids are base62; library sources come from the allowlist above. */
 export const isSpotifyId = (v: unknown): v is string => typeof v === 'string' && /^[A-Za-z0-9]{1,64}$/.test(v);
+
+// Catalog sources: an artist's songs (all of their own, only their top 10, or also songs they're
+// featured on) or one album/EP. Saved as `artist-<id>`, `artist-<id>-hits`, `artist-<id>-feat`, `album-<id>`.
+export type ArtistMode = 'all' | 'hits' | 'feat';
+export const ARTIST_MODES: Record<ArtistMode, { label: string; suffix: string }> = {
+    all: { label: 'All songs', suffix: '' },
+    hits: { label: 'Only hits', suffix: ' · hits' },
+    feat: { label: 'Include features', suffix: ' · incl. features' },
+};
+
+export type CatalogSource = { kind: 'artist'; id: string; mode: ArtistMode } | { kind: 'album'; id: string };
+
+export const parseArtistMode = (raw: unknown): ArtistMode => (raw === 'hits' || raw === 'feat' ? raw : 'all');
+
+export const catalogSourceId = (s: CatalogSource) =>
+    s.kind === 'artist' ? `artist-${s.id}${s.mode === 'all' ? '' : `-${s.mode}`}` : `album-${s.id}`;
+
+export const parseCatalogSourceId = (v: string): CatalogSource | null => {
+    const m = /^(artist|album)-([A-Za-z0-9]{1,64})(?:-(hits|feat))?$/.exec(v);
+    if (!m || (m[1] === 'album' && m[3])) return null;
+    return m[1] === 'artist' ? { kind: 'artist', id: m[2], mode: parseArtistMode(m[3]) } : { kind: 'album', id: m[2] };
+};
+
+export const catalogHref = (s: CatalogSource) =>
+    s.kind === 'artist' ? `/play/artist/${s.id}${s.mode === 'all' ? '' : `?mode=${s.mode}`}` : `/play/album/${s.id}`;
+
 export const isGameSourceId = (v: unknown): v is string =>
-    typeof v === 'string' && (Object.hasOwn(LIBRARY_SOURCES, v) || isSpotifyId(v));
+    typeof v === 'string' && (Object.hasOwn(LIBRARY_SOURCES, v) || isSpotifyId(v) || !!parseCatalogSourceId(v));
 
 export type DifficultyKey = 'easy' | 'normal' | 'hard';
 
@@ -90,8 +116,8 @@ export const DIFFICULTIES: Record<DifficultyKey, Difficulty> = {
 };
 
 export const MAX_ROUND = 10;
-// 10 unique answers + enough decoys that rounds don't repeat the same four songs.
-export const MIN_TRACKS = 16;
+// 10 unique answers; decoys come from the same pool, so even a 10-song album works.
+export const MIN_TRACKS = 10;
 export const CHOICES_PER_ROUND = 4;
 
 export type RoundStats = {

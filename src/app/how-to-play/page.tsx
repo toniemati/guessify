@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 const STEPS = [
-    { title: 'Pick a source', text: 'One of your playlists, your Liked Songs, your top tracks or what you played recently.' },
+    { title: 'Pick a source', text: 'One of your playlists, your Liked Songs, top tracks, recently played, or any artist or album you search for.' },
     { title: 'Set it up', text: 'Choose a difficulty and a volume. Guessify remembers both for next time.' },
     { title: 'Listen and guess', text: `${MAX_ROUND} rounds. Each plays a few seconds from a random point of a song; pick it from 4 answers.` },
     { title: 'Check your results', text: 'See every round, save songs you liked, and put the ones you missed in a playlist.' },

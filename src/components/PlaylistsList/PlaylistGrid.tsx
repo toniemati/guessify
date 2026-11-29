@@ -1,6 +1,7 @@
 'use client';
 
 import { MIN_TRACKS } from '@/lib/types';
+import Link from 'next/link';
 import { useDeferredValue, useState } from 'react';
 import LikedCover, { type LibraryKind } from '../LikedCover/LikedCover';
 import PlaylistCard, { type PlaylistCardData } from './PlaylistCard/PlaylistCard';
@@ -22,9 +23,19 @@ const PlaylistGrid = ({ playlists, library }: {
         <div className={styles.wrap}>
             <section className={styles.section} aria-labelledby="library-title">
                 <h2 id="library-title" className={styles.section__title}>Your library</h2>
-                <div className={styles.playlistsList}>
+                <div className={styles.library}>
                     {library.map((item) => (
-                        <PlaylistCard key={item.id} playlist={item} priority cover={<LikedCover kind={item.kind} />} badge="Library" />
+                        <Link key={item.id} href={item.href ?? `/play/${item.id}`} className={styles.tile}>
+                            <span className={styles.tile__icon}>
+                                <LikedCover kind={item.kind} />
+                            </span>
+                            <span className={styles.tile__text}>
+                                <span className={styles.tile__title}>{item.name}</span>
+                                <span className={styles.tile__sub}>
+                                    {[item.description, item.total !== undefined ? `${item.total.toLocaleString('en-US')} tracks` : null].filter(Boolean).join(' · ')}
+                                </span>
+                            </span>
+                        </Link>
                     ))}
                 </div>
             </section>
@@ -32,21 +43,21 @@ const PlaylistGrid = ({ playlists, library }: {
             <section className={styles.section} aria-labelledby="playlists-title">
                 <div className={styles.toolbar}>
                     <h2 id="playlists-title" className={styles.section__title}>Playlists</h2>
+                    <span className={styles.count} aria-live="polite">
+                        {deferred ? `${visible.length} found` : `Min. ${MIN_TRACKS} tracks`}
+                    </span>
                     <label htmlFor="playlist-search" className={styles.srOnly}>
-                        Search playlists
+                        Filter playlists
                     </label>
                     <input
                         id="playlist-search"
                         type="search"
-                        placeholder={`Search ${playlists.length} playlists`}
+                        placeholder={`Filter ${playlists.length} playlists`}
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         className={styles.search}
                         autoComplete="off"
                     />
-                    <span className={styles.count} aria-live="polite">
-                        {deferred ? `${visible.length} found` : `Min. ${MIN_TRACKS} tracks to play`}
-                    </span>
                 </div>
 
                 {visible.length ? (

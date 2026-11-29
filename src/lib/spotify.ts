@@ -3,7 +3,7 @@ import 'server-only';
 import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import { requireAccessToken } from './auth';
-import { TOP_RANGES, type PlayableTrack, type TopRange } from './types';
+import { releaseYear, TOP_RANGES, type PlayableTrack, type TopRange } from './types';
 
 const API = 'https://api.spotify.com/v1';
 
@@ -13,13 +13,22 @@ class SpotifyError extends Error {
     }
 }
 
-const spotifyFetch = async <T>(path: string): Promise<T> => {
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+const spotifyFetch = async <T>(path: string, retried = false): Promise<T> => {
     const token = await requireAccessToken();
 
     const res = await fetch(`${API}${path}`, {
         headers: { Authorization: `Bearer ${token}` },
         cache: 'no-store',
     });
+
+    // Rate limited: wait as told (up to 5 s) and retry once.
+    if (res.status === 429 && !retried) {
+        const wait = Math.min(Number(res.headers.get('Retry-After')) || 1, 5);
+        await sleep(wait * 1000);
+        return spotifyFetch<T>(path, true);
+    }
 
     // Token rejected although the cookie looked valid (revoked, scopes changed): reset the session.
     if (res.status === 401) redirect('/api/auth/expired');
@@ -32,12 +41,12 @@ const spotifyFetch = async <T>(path: string): Promise<T> => {
     return res.json();
 };
 
-/** Follows `next` links of a paging object. */
-const getAllPages = async <T>(firstPath: string): Promise<T[]> => {
+/** Follows `next` links of a paging object (stops once `cap` items are collected). */
+const getAllPages = async <T>(firstPath: string, cap = Infinity): Promise<T[]> => {
     const items: T[] = [];
     let path: string | null = firstPath;
 
-    while (path) {
+    while (path && items.length < cap) {
         const page: SpotifyApi.PagingObject<T> = await spotifyFetch(path);
         items.push(...page.items);
         path = page.next ? page.next.replace(API, '') : null;
@@ -194,6 +203,173 @@ export const getRecentTracks = cache(async (): Promise<LibraryResult> => {
         page.items.flatMap((item) => (isPlayable(item.track as SpotifyApi.TrackObjectFull) ? [toPlayable(item.track as SpotifyApi.TrackObjectFull, item.played_at)] : [])),
     );
     return { ok: true, tracks, total: tracks.length };
+});
+
+// ---- Catalog sources (artist, album) ------------------------------------------------------
+
+const notFoundToNull = (e: unknown) => {
+    // 400 = malformed id, 404 = unknown id: both mean "no such artist/album".
+    if (e instanceof SpotifyError && (e.status === 404 || e.status === 400)) return null;
+    throw e;
+};
+
+export type CatalogHit = { id: string; name: string; image: string | null; subtitle: string };
+
+/** Artists and albums/EPs matching a query, for the home page search. */
+export const searchCatalog = async (query: string): Promise<{ artists: CatalogHit[]; albums: CatalogHit[] }> => {
+    const res = await spotifyFetch<SpotifyApi.SearchResponse>(
+        `/search?q=${encodeURIComponent(query)}&type=artist,album&limit=8&market=from_token`,
+    );
+
+    const artists = (res.artists?.items ?? []).filter(Boolean).slice(0, 5).map((a) => ({
+        id: a.id,
+        name: a.name,
+        image: a.images?.[0]?.url ?? null,
+        subtitle: 'Artist',
+    }));
+
+    const albums = (res.albums?.items ?? []).filter(Boolean).map((a) => ({
+        id: a.id,
+        name: a.name,
+        image: a.images?.[0]?.url ?? null,
+        subtitle: [
+            a.album_type === 'single' ? (a.total_tracks > 3 ? 'EP' : 'Single') : a.album_type === 'compilation' ? 'Compilation' : 'Album',
+            a.artists.map((x) => x.name).join(', '),
+            releaseYear(a.release_date),
+        ].filter(Boolean).join(' · '),
+    }));
+
+    return { artists, albums };
+};
+
+export const getArtist = cache((id: string) =>
+    spotifyFetch<SpotifyApi.SingleArtistResponse>(`/artists/${encodeURIComponent(id)}`).catch(notFoundToNull),
+);
+
+export const getAlbum = cache((id: string) =>
+    spotifyFetch<SpotifyApi.SingleAlbumResponse>(`/albums/${encodeURIComponent(id)}?market=from_token`).catch(notFoundToNull),
+);
+
+type AlbumFull = SpotifyApi.AlbumObjectFull;
+
+/** Album tracks are "simplified" (no album field): attach the album so they become full tracks. */
+const albumTracks = async (album: AlbumFull): Promise<SpotifyApi.TrackObjectFull[]> => {
+    const items = [...album.tracks.items];
+    let next = album.tracks.next;
+
+    while (next) {
+        const page: SpotifyApi.PagingObject<SpotifyApi.TrackObjectSimplified> = await spotifyFetch(next.replace(API, ''));
+        items.push(...page.items);
+        next = page.next;
+    }
+
+    return items.map((t) => ({ ...t, album, type: 'track' }) as unknown as SpotifyApi.TrackObjectFull);
+};
+
+/** All playable tracks of one album/EP, in album order. */
+export const getAlbumTracks = async (album: AlbumFull): Promise<PlayableTrack[]> =>
+    dedupe((await albumTracks(album)).filter((t) => isPlayable(t)).map((t) => toPlayable(t, album.release_date ?? '')));
+
+// Versions that are the same song for a quiz: remasters, sped up/slowed, remixes, live takes…
+const VERSION_WORDS = /\b(remaster(ed)?|sped[ -]?up|slowed|reverb|remix|mix|live|acoustic|instrumental|version|edit|demo|mono|stereo|deluxe|bonus|extended|nightcore|a ?cappella|clean|explicit)\b/i;
+
+/** "Song (feat. X) - Sped Up" → "song". */
+const baseTitle = (name: string) =>
+    name
+        .replace(/\s*[([][^)\]]*[)\]]/g, '')
+        .replace(/\s+-\s+.*$/, '')
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, ' ')
+        .trim();
+
+/** A version tag in brackets or after " - " (but not a "feat." credit). */
+const isAltVersion = (name: string) => {
+    const tags = [...name.matchAll(/[([]([^)\]]*)[)\]]/g)].map((m) => m[1]);
+    const dash = / - (.+)$/.exec(name)?.[1];
+    if (dash) tags.push(dash);
+    return tags.some((t) => VERSION_WORDS.test(t));
+};
+
+const RELEASES_CAP = 200;
+const CONCURRENCY = 3;
+
+/** Runs `fn` over `items` with at most CONCURRENCY requests in flight, keeping order. */
+const mapLimited = async <T, R>(items: T[], fn: (item: T) => Promise<R>): Promise<R[]> => {
+    const out: R[] = new Array(items.length);
+    let next = 0;
+    const worker = async () => {
+        while (next < items.length) {
+            const i = next++;
+            out[i] = await fn(items[i]);
+        }
+    };
+    await Promise.all(Array.from({ length: Math.min(CONCURRENCY, items.length) }, worker));
+    return out;
+};
+
+const chunk = <T,>(items: T[], size: number) =>
+    Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, i * size + size));
+
+/** Full albums (with their tracks) for a list of releases, 20 per request. */
+const fullAlbums = async (releases: SpotifyApi.AlbumObjectSimplified[]): Promise<AlbumFull[]> => {
+    const pages = await mapLimited(chunk(releases, 20), (group) =>
+        spotifyFetch<SpotifyApi.MultipleAlbumsResponse>(`/albums?ids=${group.map((a) => a.id).join(',')}&market=from_token`),
+    );
+    return pages.flatMap((p) => p.albums.filter(Boolean));
+};
+
+// Spotify lists an artist's releases newest first, so a cap keeps the most recent ones.
+const artistReleases = (artistId: string, groups: string) =>
+    getAllPages<SpotifyApi.AlbumObjectSimplified>(
+        `/artists/${encodeURIComponent(artistId)}/albums?include_groups=${groups}&limit=50&market=from_token`,
+        RELEASES_CAP,
+    );
+
+/**
+ * Every song by an artist across their albums, EPs and singles, one entry per song:
+ * only tracks they're credited on, alternate versions dropped, original album version preferred.
+ * With `features`, songs from other artists' releases they appear on are added (own releases win).
+ */
+export const getArtistTracks = cache(async (artistId: string, features = false): Promise<PlayableTrack[]> => {
+    const [own, appears] = await Promise.all([
+        artistReleases(artistId, 'album,single'),
+        features ? artistReleases(artistId, 'appears_on') : Promise.resolve([]),
+    ]);
+
+    // Albums before singles/EPs, oldest first: the first version of a song wins.
+    const rank = (a: SpotifyApi.AlbumObjectSimplified) => (a.album_type === 'album' ? 0 : 1);
+    const ownOrdered = own
+        .sort((a, b) => rank(a) - rank(b) || (a.release_date ?? '').localeCompare(b.release_date ?? ''));
+
+    // Features: newest first, no compilations ("Hits 2024" etc. only repeat songs).
+    const ownIds = new Set(own.map((a) => a.id));
+    const featOrdered = appears
+        .filter((a) => a.album_type !== 'compilation' && !ownIds.has(a.id))
+        .sort((a, b) => (b.release_date ?? '').localeCompare(a.release_date ?? ''));
+
+    const albums = await fullAlbums([...ownOrdered, ...featOrdered]);
+    const tracksPerAlbum = await mapLimited(albums, albumTracks);
+
+    const byTitle = new Map<string, PlayableTrack>();
+
+    albums.forEach((album, i) => {
+        for (const track of tracksPerAlbum[i]) {
+            if (!isPlayable(track) || !track.artists.some((a) => a.id === artistId) || isAltVersion(track.name)) continue;
+
+            const key = baseTitle(track.name);
+            if (key && !byTitle.has(key)) byTitle.set(key, toPlayable(track, album.release_date ?? ''));
+        }
+    });
+
+    return [...byTitle.values()];
+});
+
+/** The artist's 10 most popular tracks in the user's market. */
+export const getArtistTopTracks = cache(async (artistId: string): Promise<PlayableTrack[]> => {
+    const res = await spotifyFetch<SpotifyApi.ArtistsTopTracksResponse>(
+        `/artists/${encodeURIComponent(artistId)}/top-tracks?market=from_token`,
+    );
+    return dedupe(res.tracks.filter((t) => isPlayable(t)).map((t) => toPlayable(t, t.album.release_date ?? '')));
 });
 
 // ---- Writes (server actions only) -------------------------------------------------------
